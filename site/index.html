@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperlines: your papers, your notes and how they cite each other</title>
+<meta name="description" content="A free, open-source reference manager for macOS, Windows and Linux. Papers, notes and a live citation graph in one local app. No account, no cloud, no telemetry.">
+<meta property="og:title" content="Paperlines">
+<meta property="og:description" content="Your papers, your notes and how they cite each other, in one local app.">
+<meta property="og:image" content="assets/hero-light.png">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#"><img src="assets/logo-64.png" alt="" width="28" height="28"><span><b>Paper</b>lines</span></a>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#graph">Graph</a>
+    <a href="#assistants">AI</a>
+    <a href="#download">Download</a>
+    <a href="https://github.com/Paperlines/paperlines">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <canvas id="graph-bg" aria-hidden="true"></canvas>
+  <div class="hero-text">
+  <span class="pill">Free · Open source · Local-first</span>
+  <h1>Your papers, your notes and <span class="grad">how they cite each other</span>, in one local app.</h1>
+  <p class="lead">A free, open-source reference manager for macOS, Windows and Linux, with a live map of how your papers connect.</p>
+  <p class="cta">
+    <a class="btn primary" id="dl-main" href="https://github.com/Paperlines/paperlines/releases/latest">Download</a>
+    <a class="btn" href="https://github.com/Paperlines/paperlines">View on GitHub</a>
+  </p>
+  <p class="small" id="dl-note">No account · No cloud · No telemetry</p>
+  </div>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.png">
+    <img class="shot" src="assets/hero-light.png" alt="The library, a paper note with math and links, and the PDF reader side by side">
+  </picture>
+</section>
+
+<section id="features">
+  <h2>Why Paperlines</h2>
+  <p class="sub">Research reading happens in a reference manager, a notes app and a pile of PDFs. Paperlines puts them in one window, on your own computer.</p>
+  <div class="grid">
+    <article><h3>Collect</h3><p>Drop in PDFs, EPUBs or folders, paste a DOI, arXiv or PubMed ID, or import BibTeX, RIS, CSL-JSON and Zotero. Metadata comes from Crossref and OpenAlex; you review before saving.</p></article>
+    <article><h3>Read and annotate</h3><p>A fast PDF reader with highlights in colours that mean something. "Quote to note" drops a highlight into your note with a link back to the page.</p></article>
+    <article><h3>Write notes that link</h3><p>Markdown with <code>[[links]]</code>, <code>@citekey</code> citations, backlinks, tables and LaTeX math, rendered as you type.</p></article>
+    <article><h3>See how papers connect</h3><p>Reference lists are fetched once and cached. The graph shows which of <em>your</em> papers cite which, and updates offline.</p></article>
+    <article><h3>Cite anywhere</h3><p>About 80 citation styles, BibTeX files that stay current for LaTeX, and exports of everything.</p></article>
+    <article><h3>Yours</h3><p>One SQLite file and your PDFs, in a folder you choose. Daily backups, one-click restore.</p></article>
+  </div>
+</section>
+
+<section id="graph" class="split">
+  <div>
+    <h2>A citation graph you can think with</h2>
+    <ul>
+      <li>A live force layout: drag a paper and its neighbours follow. Hover to light up what it cites and what cites it.</li>
+      <li>Key papers: mark what a project rests on, step by step, and the Tree layout grows the field from them.</li>
+      <li>Typed connections: <em>extends</em>, <em>contradicts</em>, <em>replicates</em>, with a note and highlight as evidence.</li>
+    </ul>
+  </div>
+  <div class="live"><canvas id="graph-live" aria-label="An animated citation graph: drag a paper and its neighbours follow"></canvas><div class="legend" id="graph-legend"></div><p class="small">Drag a paper. Hover to see what it cites (blue) and what cites it (orange).</p></div>
+</section>
+
+<section class="split reverse">
+  <div>
+    <h2>Find what to read next</h2>
+    <ul>
+      <li>For any paper, the most-cited works that cite it. Sort by most connected to see those that also cite your library.</li>
+      <li>Search OpenAlex, Semantic Scholar, arXiv, PubMed, Crossref, Europe PMC, DataCite and DOAJ at once.</li>
+      <li>Duplicates are merged without losing a note or highlight.</li>
+    </ul>
+  </div>
+  <img class="shot" src="assets/citing.png" alt="A paper's citations and the papers citing it" loading="lazy">
+</section>
+
+<section class="split">
+  <div>
+    <h2>Save papers from your browser</h2>
+    <ul>
+      <li>One click on a journal page, arXiv, PubMed or a DOI link saves the paper and its PDF.</li>
+      <li>Your own subscriptions work, and it only reads a page when you click.</li>
+      <li>Chrome, Edge, Brave, Arc, Vivaldi.</li>
+    </ul>
+    <p><a class="btn" href="https://chromewebstore.google.com/detail/paperlines/ooldfogehieegmochobljichkajignkf">Add to your browser</a></p>
+  </div>
+  <img class="shot" src="assets/extension.png" alt="The Paperlines extension on an article page" loading="lazy">
+</section>
+
+<section id="assistants" class="split reverse">
+  <div>
+    <h2>Bring your own AI assistant</h2>
+    <ul>
+      <li>Chat with your own Claude Code or Codex about the paper you have open. Read-only until you allow edits.</li>
+      <li>One-click connections for Claude, Codex, Gemini CLI, Cursor and more, through a built-in MCP server.</li>
+      <li>Suggestions land in an inbox. Nothing enters your library without your click.</li>
+    </ul>
+  </div>
+  <img class="shot" src="assets/assistants.png" alt="Settings with the three Paperlines skills" loading="lazy">
+</section>
+
+<section id="download">
+  <h2>Download Paperlines</h2>
+  <div class="dl" id="dl-list">
+    <a class="btn primary" id="dl-big" href="https://github.com/Paperlines/paperlines/releases/latest">Download</a>
+  </div>
+  <p class="small" id="dl-others"></p>
+  <p class="small">macOS builds are signed and notarized. Linux packages need glibc 2.35 or newer. On NixOS: <code>nix profile install github:Paperlines/paperlines</code>.</p>
+  <p class="small">Platform notes and the command line are in the <a href="https://github.com/Paperlines/paperlines#download">README</a>.</p>
+</section>
+</main>
+
+<footer>
+  <p>Paperlines is free software, AGPL-3.0-or-later. <a href="https://github.com/Paperlines/paperlines">Source</a> · <a href="https://github.com/Paperlines/paperlines/blob/main/docs/privacy.md">Privacy</a> · <a href="https://github.com/Paperlines/paperlines/blob/main/docs/CHANGELOG.md">Changelog</a></p>
+</footer>
+<script src="graph.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

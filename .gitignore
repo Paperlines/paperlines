@@ -42,3 +42,4 @@ Thumbs.db
 
 # private notes, kept out of the public repository
 docs/session-log.md
+site-dist/
