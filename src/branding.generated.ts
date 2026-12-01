@@ -8,7 +8,7 @@ export const branding = {
   "version": "0.1.5",
   "summary": "Collect papers and their PDFs, read and highlight, take notes with links and formulas, map how papers cite and build on each other, and let your AI assistant work with it all, on your own computer.",
   "repository": "https://github.com/Paperlines/paperlines",
-  "website": "",
+  "website": "https://paperlines.github.io/paperlines/",
   "license": "AGPL-3.0-or-later",
   "author": "Yoav Yosif-Or"
 } as const;
