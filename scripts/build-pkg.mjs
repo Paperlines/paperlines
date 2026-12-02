@@ -30,6 +30,18 @@ const arg = (name) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const run = (cmd, a) => execFileSync(cmd, a, { stdio: "inherit" });
+// Apple's notary upload and the stapler's ticket fetch drop the connection now and then; retry those.
+const runWithRetry = (cmd, a, tries = 3) => {
+  for (let n = 1; ; n++) {
+    try {
+      return run(cmd, a);
+    } catch (e) {
+      if (n >= tries) throw e;
+      console.warn(`build-pkg: ${cmd} failed (attempt ${n} of ${tries}); retrying in ${n * 30}s`);
+      execFileSync("sleep", [String(n * 30)]);
+    }
+  }
+};
 const xml = (s) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -156,7 +168,7 @@ command-line tool into <code>/usr/local/bin</code>.</p>
 
   const { APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID } = process.env;
   if (identity && APPLE_ID && APPLE_PASSWORD && APPLE_TEAM_ID) {
-    run("xcrun", [
+    runWithRetry("xcrun", [
       "notarytool",
       "submit",
       out,
@@ -168,7 +180,7 @@ command-line tool into <code>/usr/local/bin</code>.</p>
       APPLE_TEAM_ID,
       "--wait",
     ]);
-    run("xcrun", ["stapler", "staple", out]);
+    runWithRetry("xcrun", ["stapler", "staple", out]);
   }
   console.log(`build-pkg: wrote ${out}`);
 } finally {
