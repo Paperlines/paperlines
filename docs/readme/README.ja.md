@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="../../src/assets/logo-128.png" alt="Paperlines のロゴ" width="112" height="112" />
+<a href="https://paperlines.github.io/paperlines/"><img src="../../src/assets/logo-128.png" alt="Paperlines のロゴ" width="112" height="112" /></a>
 
 <h1>Paperlines<br />&#8203;<sup><sub><em>Nanos gigantum humeris insidentes</em></sub></sup></h1>
 
