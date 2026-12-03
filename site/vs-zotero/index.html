@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperlines vs Zotero and Mendeley: an open-source reference manager with a citation graph</title>
+<meta name="description" content="How Paperlines compares with Zotero and Mendeley: local-first, no account, a live citation graph of your own papers, and linked Markdown notes. Where each one is the better choice.">
+<link rel="canonical" href="https://paperlines.github.io/paperlines/vs-zotero/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Paperlines">
+<meta property="og:title" content="Paperlines vs Zotero and Mendeley">
+<meta property="og:description" content="A fair comparison of three reference managers: what Paperlines does differently, and where Zotero or Mendeley fit better.">
+<meta property="og:url" content="https://paperlines.github.io/paperlines/vs-zotero/">
+<meta property="og:image" content="https://paperlines.github.io/paperlines/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/logo-64.png">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="../"><img src="../assets/logo-64.png" alt="" width="28" height="28"><span><b>Paper</b>lines</span></a>
+  <nav>
+    <a href="../#features">Features</a>
+    <a href="../#graph">Graph</a>
+    <a href="../#download">Download</a>
+    <a href="https://github.com/Paperlines/paperlines">GitHub</a>
+  </nav>
+</header>
+
+<main class="page">
+  <p class="crumb"><a href="../">Paperlines</a> / Compared with Zotero and Mendeley</p>
+  <h1>Paperlines vs Zotero and Mendeley</h1>
+  <p class="lead">Paperlines is a free, open-source reference manager for macOS, Windows and Linux that keeps your library on your own computer and draws a live citation graph of the papers you have. Here is how it differs from Zotero and Mendeley, and when one of them is the better choice.</p>
+
+  <h2>At a glance</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th></th><th>Paperlines</th><th>Zotero</th><th>Mendeley</th></tr></thead>
+    <tbody>
+      <tr><td>Price and licence</td><td>Free, AGPL-3.0-or-later</td><td>Free and open source, with paid extra sync storage</td><td>Free, closed source, owned by Elsevier</td></tr>
+      <tr><td>Account required</td><td>No</td><td>Optional (for sync)</td><td>Yes</td></tr>
+      <tr><td>Where your library lives</td><td>A folder on your computer: one SQLite file and your PDFs</td><td>Your computer, with optional sync to Zotero's servers</td><td>Synced with Mendeley's cloud</td></tr>
+      <tr><td>Citation graph of your own papers</td><td>Yes: live, filterable, with typed connections</td><td>Not built in</td><td>Not built in</td></tr>
+      <tr><td>Notes</td><td>Markdown with <code>[[links]]</code>, backlinks, <code>@citekey</code> citations and LaTeX math</td><td>Rich-text notes attached to items</td><td>Notes and PDF annotations</td></tr>
+      <tr><td>PDF reader and highlights</td><td>Built in, with meaningful highlight colours that link into notes</td><td>Built in</td><td>Built in</td></tr>
+      <tr><td>Browser capture</td><td>Chrome-family extension; runs only when you click it</td><td>Zotero Connector for major browsers</td><td>Web Importer</td></tr>
+      <tr><td>Word and LibreOffice plugin</td><td>No: copy citations as rich text, or use BibTeX for LaTeX</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Sync, shared libraries and teams</td><td>No: local by design</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>AI assistants</td><td>Bring your own, through a built-in MCP server</td><td>Through third-party tools</td><td>Not built in</td></tr>
+      <tr><td>Moving over</td><td>Imports a Zotero library with PDFs, collections, tags, notes and highlights, and never changes Zotero's database</td><td>Imports many formats</td><td>Exports BibTeX and RIS</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">The details about Zotero and Mendeley come from their public descriptions and may have changed. Check their sites before you decide.</p>
+
+  <h2>What Paperlines does differently</h2>
+  <ul>
+    <li><strong>A citation graph of your own library.</strong> Reference lists are fetched once and cached, and the graph shows which of <em>your</em> papers cite which, updating offline as you add more. You can mark the key papers a project rests on, and record that one paper <em>extends</em>, <em>contradicts</em> or <em>replicates</em> another, with a note and a highlight as evidence.</li>
+    <li><strong>Notes that link.</strong> Each paper has a Markdown note. Link notes to each other, cite with <code>@citekey</code>, write math in LaTeX, and follow backlinks.</li>
+    <li><strong>Find what to read next.</strong> For any paper, see the most-cited works that cite it, and sort by how many of them also cite papers you already have.</li>
+    <li><strong>Local and private.</strong> No account, no cloud, no telemetry. The only network requests are metadata lookups when you add papers or ask for them.</li>
+    <li><strong>Works with your AI assistant.</strong> A built-in MCP server and three skills connect Claude, Codex, Gemini CLI, Cursor and others. Suggestions land in an inbox, and nothing enters your library without your click.</li>
+  </ul>
+
+  <h2>When Zotero or Mendeley is the better choice</h2>
+  <ul>
+    <li>You write in Word or LibreOffice and want a citation plugin inside the document.</li>
+    <li>You need to share a library with a team or sync across several devices.</li>
+    <li>You need a mobile app.</li>
+  </ul>
+  <p>Paperlines has none of these today. If they are essential to you, Zotero is a good fit. You can also try Paperlines alongside it: the Zotero import copies your data and leaves Zotero untouched.</p>
+
+  <h2>Switching from Zotero</h2>
+  <p>In the app choose <strong>Add → Import from Zotero</strong>. Papers come across with their PDFs, collections (as projects), tags, notes and highlights. Zotero's database is copied first and never changed, so you can keep using both.</p>
+
+  <p class="cta" style="justify-content:flex-start;margin-top:32px">
+    <a class="btn primary" href="https://github.com/Paperlines/paperlines/releases/latest">Download Paperlines</a>
+    <a class="btn" href="https://github.com/Paperlines/paperlines">View on GitHub</a>
+  </p>
+</main>
+
+<footer>
+  <p>Paperlines is free software, AGPL-3.0-or-later. <a href="../">Home</a> · <a href="https://github.com/Paperlines/paperlines">Source</a> · <a href="https://github.com/Paperlines/paperlines/blob/main/docs/privacy.md">Privacy</a></p>
+</footer>
+</body>
+</html>

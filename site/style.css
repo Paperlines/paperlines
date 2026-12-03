@@ -84,3 +84,15 @@ section#assistants{background:linear-gradient(120deg,rgb(241 91 181/.12),rgb(67 
 #download .btn{background:rgb(255 255 255/.92);color:#141a33;border:0}
 #download .btn.primary{background:#fff;color:#4361ee;text-shadow:none}
 @media(max-width:780px){section#graph,section#assistants{margin-left:-12px;margin-right:-12px;padding:36px 16px}}
+.page{max-width:820px;margin:0 auto;padding:56px 24px 40px}
+.page h1{font-size:clamp(30px,5vw,46px)}
+.page h2{margin-top:44px;font-size:clamp(22px,3vw,30px)}
+.page p,.page li{color:var(--mute)}
+.page .lead{margin:0 0 28px;max-width:none}
+.tablewrap{overflow-x:auto;margin:18px 0}
+.page table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.page th,.page td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+.page th{color:var(--fg);font-weight:700}
+.page td{color:var(--mute)}
+.page td:first-child{color:var(--fg);font-weight:600}
+.crumb{font-size:14px;color:var(--mute)}
