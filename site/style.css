@@ -96,3 +96,7 @@ section#assistants{background:linear-gradient(120deg,rgb(241 91 181/.12),rgb(67 
 .page td{color:var(--mute)}
 .page td:first-child{color:var(--fg);font-weight:600}
 .crumb{font-size:14px;color:var(--mute)}
+.page table th:nth-child(2),.page table td:nth-child(2){background:color-mix(in srgb,var(--accent) 12%,transparent);border-left:2px solid var(--accent);border-right:2px solid var(--accent)}
+.page table td:nth-child(2){color:var(--fg)}
+.page table th.us{border-top:2px solid var(--accent);background:var(--grad);color:#fff;text-shadow:0 1px 2px rgb(0 0 0/.25)}
+.page table tr:last-child td:nth-child(2){border-bottom:2px solid var(--accent)}
