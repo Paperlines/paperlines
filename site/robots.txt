@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://paperlines.github.io/paperlines/sitemap.xml
