@@ -43,3 +43,6 @@ Thumbs.db
 # private notes, kept out of the public repository
 docs/session-log.md
 site-dist/
+
+# Claude Code (project notes stay local)
+.claude/
