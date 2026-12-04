@@ -7,6 +7,8 @@ export type Theme = "system" | "light" | "dark";
 export type View = "library" | "notes" | "duplicates" | "trash" | "discover";
 /** library: list + details; split: list + details + right pane; focus: right pane wide. */
 export type Layout = "library" | "split" | "focus";
+/** Focus Mode: only the PDF, or the PDF with its paper note. Never saved. */
+export type Focus = "pdf" | "pdf+note";
 export type SortDir = "asc" | "desc";
 export type Accent = "teal" | "blue" | "violet" | "green" | "amber" | "rose";
 export const ACCENTS: Accent[] = ["teal", "blue", "violet", "green", "amber", "rose"];
@@ -49,6 +51,9 @@ interface UiState extends Appearance {
   setColumnWidth(col: keyof ColumnWidths, px: number | null): void;
   view: View;
   layout: Layout;
+  /** Set while Focus Mode hides the rest of the app; not persisted, so a restart never starts hidden. */
+  focus: Focus | null;
+  setFocus(f: Focus | null): void;
   /** Obsidian-style live preview in the notes editor. */
   livePreview: boolean;
   /** Primary selection (shown in the detail pane when only one item is selected). */
@@ -102,6 +107,8 @@ export const useUi = create<UiState>()(
         })),
       view: "library",
       layout: "library",
+      focus: null,
+      setFocus: (focus) => set({ focus }),
       livePreview: true,
       selectedId: null,
       selectedIds: [],
@@ -145,7 +152,7 @@ export const useUi = create<UiState>()(
       storage: safeStorage,
       version: 2,
       migrate: (s) => s as UiState,
-      partialize: ({ selectedIds: _s, ...rest }) => rest,
+      partialize: ({ selectedIds: _s, focus: _f, ...rest }) => rest,
       onRehydrateStorage: () => (s) => {
         if (s?.selectedId != null) s.selectedIds = [s.selectedId];
       },

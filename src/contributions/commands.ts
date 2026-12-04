@@ -2,6 +2,7 @@ import type { ReadStatus } from "@paperlines/backend-port";
 import { Registry } from "@paperlines/registry";
 import { backend } from "../backend";
 import { saveAllProjectBibs } from "../features/export/projectBib";
+import { focusItemId } from "../features/focus/model";
 import { t } from "../i18n";
 import { useAgent } from "../store/agent";
 import { useDialogs } from "../store/dialogs";
@@ -9,7 +10,7 @@ import { useLibrary } from "../store/library";
 import { usePanes } from "../store/panes";
 import { useToast } from "../store/toast";
 import { useTour } from "../store/tour";
-import { type Theme, useUi } from "../store/ui";
+import { type Focus, type Theme, useUi } from "../store/ui";
 
 export const registry = new Registry();
 
@@ -17,6 +18,15 @@ const sel = () => useUi.getState().selectedIds;
 const hasSel = () => sel().length > 0;
 const show = (n: Parameters<ReturnType<typeof useDialogs.getState>["show"]>[0]) =>
   useDialogs.getState().show(n);
+
+// Focus Mode needs a paper open in the reader with a PDF; the same key again leaves it
+const canFocus = () =>
+  useUi.getState().focus !== null ||
+  focusItemId(usePanes.getState().right, useLibrary.getState().items) !== null;
+const toggleFocus = (f: Focus) => {
+  const ui = useUi.getState();
+  ui.setFocus(ui.focus === f ? null : f);
+};
 
 export function focusSearch() {
   const el = document.getElementById("library-search") as HTMLInputElement | null;
@@ -115,6 +125,24 @@ export function registerAppCommands(): () => void {
       shortcut: "mod+\\",
       group: "view",
       run: () => useUi.getState().toggleSidebar(),
+    }),
+    registry.registerCommand({
+      id: "focus.pdf",
+      title: t("cmd.focusPdf"),
+      shortcut: "mod+shift+r",
+      group: "view",
+      keywords: ["focus", "zen", "distraction", "reader"],
+      when: canFocus,
+      run: () => toggleFocus("pdf"),
+    }),
+    registry.registerCommand({
+      id: "focus.pdfNote",
+      title: t("cmd.focusPdfNote"),
+      shortcut: "mod+shift+e",
+      group: "view",
+      keywords: ["focus", "zen", "distraction", "reader", "note"],
+      when: canFocus,
+      run: () => toggleFocus("pdf+note"),
     }),
     registry.registerCommand({
       id: "tour",

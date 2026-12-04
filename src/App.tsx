@@ -17,6 +17,7 @@ import { type ConnectionArg, ConnectionDialog } from "./features/connections/Con
 import { ConnectionTypesDialog } from "./features/connections/ConnectionTypesDialog";
 import { DiscoverView } from "./features/discover/DiscoverView";
 import { ExportDialog, SELECTION } from "./features/export/ExportDialog";
+import { FocusView } from "./features/focus/FocusView";
 import { ImportDialog, type ImportStart } from "./features/import/ImportDialog";
 import { BulkPanel } from "./features/library/BulkPanel";
 import { DetailPane } from "./features/library/DetailPane";
@@ -290,6 +291,7 @@ export function App() {
       {open === "settings" && settings && info && (
         <SettingsDialog settings={settings} info={info} onChange={updateSettings} onClose={close} />
       )}
+      <FocusView />
       <FetchProgress />
       <Toast />
       <PaperCard />

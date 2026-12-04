@@ -5,6 +5,7 @@ import {
   Columns2,
   Contrast,
   FilePlus2,
+  Focus,
   FolderInput,
   FolderPlus,
   Import,
@@ -29,9 +30,11 @@ import { t } from "../../i18n";
 import { formatShortcut } from "../../platform";
 import { useAgent } from "../../store/agent";
 import { useDialogs } from "../../store/dialogs";
+import { useLibrary } from "../../store/library";
 import { usePanes } from "../../store/panes";
 import { usePlatform } from "../../store/platform";
 import { type Layout, useUi } from "../../store/ui";
+import { focusItemId } from "../focus/model";
 
 const LAYOUT_LABEL = { library: "tb.list", split: "tb.split", focus: "tb.reader" } as const;
 
@@ -161,6 +164,10 @@ export function TopBar() {
   const show = useDialogs((s) => s.show);
   const agentOpen = useAgent((s) => s.open);
   const toggleAgent = useAgent((s) => s.toggle);
+  const setFocus = useUi((s) => s.setFocus);
+  const right = usePanes((p) => p.right);
+  const items = useLibrary((s) => s.items);
+  const canFocus = focusItemId(right, items) !== null;
   const hint = (id: string) => {
     const c = registry.listCommands().find((x) => x.id === id);
     return c?.shortcut && platform ? ` (${formatShortcut(platform, c.shortcut)})` : "";
@@ -204,6 +211,17 @@ export function TopBar() {
         >
           <Quote size={16} aria-hidden="true" />
           <span className="tb-label">{t("tb.cite")}</span>
+        </button>
+        <button
+          type="button"
+          className="icon-btn"
+          title={t("cmd.focusPdf") + hint("focus.pdf")}
+          aria-label={t("focus.label")}
+          disabled={!canFocus}
+          onClick={() => setFocus("pdf")}
+        >
+          <Focus size={16} aria-hidden="true" />
+          <span className="tb-label">{t("tb.focus")}</span>
         </button>
         <button
           type="button"

@@ -1,7 +1,7 @@
 import type { HighlightColor, HighlightColorLabel, HighlightKind } from "@paperlines/backend-port";
 import { PdfViewer, type ViewerStrings } from "@paperlines/pdf-viewer";
 import { FileDown } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { backend } from "../../backend";
 import { t } from "../../i18n";
 import { useHighlights } from "../../store/highlights";
@@ -38,12 +38,22 @@ const strings: ViewerStrings = {
 // one shared empty list: a fresh [] per read makes the store snapshot change on every render
 const NO_COLORS: HighlightColorLabel[] = [];
 
-export function Reader({ itemId }: { itemId: number }) {
+/** `bare` leaves out the way back to the graph (Focus Mode shows only the PDF). */
+export function Reader({
+  itemId,
+  bare = false,
+  toolbarExtra,
+}: {
+  itemId: number;
+  bare?: boolean;
+  /** Extra controls at the end of the PDF toolbar (Focus Mode's switch and Exit). */
+  toolbarExtra?: ReactNode;
+}) {
   const item = useLibrary((s) => s.items.find((i) => i.id === itemId));
   const colors = useSettings((s) => s.settings?.highlightColors ?? NO_COLORS);
   const rf = usePanes((s) => s.readerFocus);
   const focus = rf && rf.itemId === itemId ? rf : null;
-  const hasGraphTab = usePanes((s) => s.tabs.some((t) => t.kind === "graph"));
+  const hasGraphTab = usePanes((s) => !bare && s.tabs.some((t) => t.kind === "graph"));
   const [finding, setFinding] = useState(false);
   const { byItem, load, create, update, remove, quote, place } = useHighlights();
   const highlights = byItem[itemId] ?? [];
@@ -139,15 +149,18 @@ export function Reader({ itemId }: { itemId: number }) {
         <PdfViewer
           toolbarStart={backToGraph}
           toolbarEnd={
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={t("reader.export")}
-              title={t("reader.exportHint")}
-              onClick={exportPdf}
-            >
-              <FileDown size={15} aria-hidden="true" />
-            </button>
+            <>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={t("reader.export")}
+                title={t("reader.exportHint")}
+                onClick={exportPdf}
+              >
+                <FileDown size={15} aria-hidden="true" />
+              </button>
+              {toolbarExtra}
+            </>
           }
           data={data}
           highlights={viewerHighlights}

@@ -5535,3 +5535,26 @@ img.logo {
   color: var(--accent);
   font-weight: 600;
 }
+
+/* Focus Mode: the PDF (and its note) over the whole window */
+.focus-view {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.focus-view > .split,
+.focus-view > .pane {
+  flex: 1;
+  min-height: 0;
+}
+.focus-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 6px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+}

@@ -1,5 +1,15 @@
 # What's new
 
+## Unreleased
+
+### New: Focus Mode
+
+Read with nothing else on screen: just the PDF, or the PDF beside its paper note.
+
+- **Turn it on** with the Focus button in the top bar, or ⌘⇧R (PDF only) and ⌘⇧E (PDF with its note). Both are in the command palette too.
+- **Leave it** with Esc, the same shortcut, or Exit in the PDF toolbar.
+- Your layout, open tabs and selection come back exactly as you left them.
+
 ## 0.1.5 (2026-11-28)
 
 ### Signed and notarized for macOS
