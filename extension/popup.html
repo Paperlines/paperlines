@@ -6,11 +6,17 @@
   </head>
   <body>
     <header>
-      <img src="icons/icon-32.png" alt="" width="20" height="20" />
-      <span data-i18n="name"></span>
+      <img src="icons/icon-32.png" alt="" width="24" height="24" />
+      <span class="brand"><b>Paper</b>lines</span>
+      <span id="dot" class="dot" aria-hidden="true"></span>
     </header>
     <main id="main" aria-live="polite">
-      <p class="muted" data-i18n="reading"></p>
+      <span class="sr-only" data-i18n="reading"></span>
+      <div class="paper skeleton" aria-hidden="true">
+        <div class="bar w90"></div>
+        <div class="bar w60"></div>
+        <div class="bar w40"></div>
+      </div>
     </main>
     <script type="module" src="popup.js"></script>
   </body>

@@ -10,6 +10,10 @@ Read with nothing else on screen: just the PDF, or the PDF beside its paper note
 - **Leave it** with Esc, the same shortcut, or Exit in the PDF toolbar.
 - Your layout, open tabs and selection come back exactly as you left them.
 
+### A nicer browser extension popup
+
+The extension's popup has a fresh look that matches the app: a clearer paper card with its identifiers, a switch for including the PDF, a loading placeholder, tidier messages and a step-by-step guide when the browser isn't connected yet. It follows your system's light or dark mode. The extension itself updates through the Chrome Web Store.
+
 ## 0.1.5 (2026-11-28)
 
 ### Signed and notarized for macOS
