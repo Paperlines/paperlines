@@ -1,6 +1,6 @@
 # What's new
 
-## Unreleased
+## 0.1.6 (2026-12-07)
 
 ### New: Focus Mode
 
