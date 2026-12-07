@@ -1,5 +1,13 @@
 # What's new
 
+## Unreleased
+
+### Reading tweaks
+
+- The PDF toolbar's Highlight, Underline and Area buttons are now icons, with the name shown when you hover.
+- Focus Mode on macOS no longer puts the window's red, yellow and green buttons over the PDF toolbar.
+- Closing the window in Focus Mode (the red button or ⌘W) takes you back to the regular window instead of closing Paperlines.
+
 ## 0.1.6 (2026-12-07)
 
 ### New: Focus Mode

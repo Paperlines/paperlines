@@ -5545,6 +5545,10 @@ img.logo {
   flex-direction: column;
   background: var(--bg);
 }
+.focus-titlebar {
+  flex: none;
+  height: 36px;
+}
 .focus-view > .split,
 .focus-view > .pane {
   flex: 1;

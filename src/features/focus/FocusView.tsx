@@ -1,9 +1,12 @@
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Columns2, FileText, Minimize2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { inTauri } from "../../backend";
 import { SplitPanes } from "../../components/SplitPanes";
 import { t } from "../../i18n";
 import { useLibrary } from "../../store/library";
 import { usePanes } from "../../store/panes";
+import { usePlatform } from "../../store/platform";
 import { useUi } from "../../store/ui";
 import { PaperNote } from "../notes/PaperNote";
 import { Reader } from "../reader/Reader";
@@ -21,6 +24,7 @@ export function FocusView() {
   const items = useLibrary((s) => s.items);
   const itemId = focusItemId(right, items);
   const item = itemId === null ? null : (items.find((i) => i.id === itemId) ?? null);
+  const mac = usePlatform((s) => s.platform?.os === "macos");
   const [noteWidth, setNoteWidth] = useState(440);
   const active = focus !== null && item !== null;
 
@@ -36,6 +40,18 @@ export function FocusView() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, [active, setFocus]);
+
+  // closing the window (red button, ⌘W) leaves Focus Mode and shows the regular window instead
+  useEffect(() => {
+    if (!active || !inTauri) return;
+    const off = getCurrentWindow().onCloseRequested((e) => {
+      e.preventDefault();
+      setFocus(null);
+    });
+    return () => {
+      off.then((f) => f());
+    };
   }, [active, setFocus]);
 
   if (!active || !item) return null;
@@ -78,6 +94,8 @@ export function FocusView() {
   const reader = <Reader key={item.id} itemId={item.id} bare toolbarExtra={controls} />;
   return (
     <div className="focus-view" role="region" aria-label={t("focus.label")}>
+      {/* the macOS window buttons float over the window's top-left: keep them off the toolbar */}
+      {mac && <div className="focus-titlebar" data-tauri-drag-region />}
       {note ? (
         <SplitPanes widths={[noteWidth, 0]} onResize={(w) => setNoteWidth(w[0])}>
           <PaperNote key={item.id} item={item} />

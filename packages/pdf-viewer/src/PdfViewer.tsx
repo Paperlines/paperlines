@@ -278,6 +278,37 @@ function PageView(p: PageProps) {
   );
 }
 
+/** Highlighter, underline and area (dashed box) glyphs, drawn inline so the package needs no icon set. */
+function ToolIcon({ tool }: { tool: Tool }) {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {tool === "highlight" && (
+        <>
+          <path d="m9 11-6 6v3h9l3-3" />
+          <path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" />
+        </>
+      )}
+      {tool === "underline" && (
+        <>
+          <path d="M6 4v6a6 6 0 0 0 12 0V4" />
+          <path d="M4 20h16" />
+        </>
+      )}
+      {tool === "rect" && <rect x="3" y="3" width="18" height="18" rx="2" strokeDasharray="4 3" />}
+    </svg>
+  );
+}
+
 export function PdfViewer(props: PdfViewerProps) {
   const { data, highlights, colors, focus, strings: s } = props;
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
@@ -789,16 +820,18 @@ export function PdfViewer(props: PdfViewerProps) {
     <div className="pv-root" ref={rootRef}>
       <div className="pv-toolbar" role="toolbar">
         {props.toolbarStart}
-        <div className="segmented" role="group">
+        <div className="segmented icons" role="group">
           {(["highlight", "underline", "rect"] as Tool[]).map((t) => (
             <button
               key={t}
               type="button"
               aria-pressed={tool === t}
+              aria-label={s[t]}
+              title={s[t]}
               className={tool === t ? "on" : ""}
               onClick={() => setTool(t)}
             >
-              {s[t]}
+              <ToolIcon tool={t} />
             </button>
           ))}
         </div>
