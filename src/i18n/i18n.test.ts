@@ -13,7 +13,8 @@ it("interpolates and picks plural forms", () => {
 it("follows the system's language when the app speaks it", () => {
   expect(systemLanguage(["de-CH", "en-US"])).toBe("de");
   expect(systemLanguage(["zh-CN"])).toBe("zh");
-  expect(systemLanguage(["pt-BR", "ja"])).toBe("ja");
+  expect(systemLanguage(["tr-TR", "ja"])).toBe("ja");
+  expect(systemLanguage(["pt-BR", "ja"])).toBe("pt");
   expect(systemLanguage(["he-IL"])).toBe("en");
 });
 

@@ -3,7 +3,11 @@ import { en, type MessageKey } from "./en";
 import { es } from "./es";
 import { fr } from "./fr";
 import { hi } from "./hi";
+import { it } from "./it";
 import { ja } from "./ja";
+import { ko } from "./ko";
+import { pt } from "./pt";
+import { ru } from "./ru";
 import { zh } from "./zh";
 
 export type { MessageKey } from "./en";
@@ -14,14 +18,30 @@ export const LANGUAGES = [
   { id: "es", name: "Español" },
   { id: "fr", name: "Français" },
   { id: "de", name: "Deutsch" },
+  { id: "it", name: "Italiano" },
+  { id: "pt", name: "Português (Brasil)" },
+  { id: "ru", name: "Русский" },
   { id: "zh", name: "简体中文" },
   { id: "ja", name: "日本語" },
+  { id: "ko", name: "한국어" },
   { id: "hi", name: "हिन्दी" },
 ] as const;
 export type Language = (typeof LANGUAGES)[number]["id"];
 
 /** Every translation; a key missing from one falls back to English. */
-export const CATALOGS: Record<Language, Record<string, string>> = { en, es, fr, de, zh, ja, hi };
+export const CATALOGS: Record<Language, Record<string, string>> = {
+  en,
+  es,
+  fr,
+  de,
+  it,
+  pt,
+  ru,
+  zh,
+  ja,
+  ko,
+  hi,
+};
 
 const STORAGE_KEY = "paperlines.language";
 

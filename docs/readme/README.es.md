@@ -17,7 +17,7 @@ Un gestor de referencias libre y de código abierto para macOS, Windows y Linux:
 
 Gratis · Código abierto · Sin cuenta · Sin nube · Sin telemetría
 
-[English](../../README.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · [हिन्दी](README.hi.md)
+[English](../../README.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt.md) · [Русский](README.ru.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md)
 
 </div>
 

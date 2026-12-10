@@ -1,5 +1,11 @@
 # What's new
 
+## Unreleased
+
+### More languages
+
+- Paperlines is now also available in Italiano, Português (Brasil), Русский and 한국어. Change it in Settings ▸ General ▸ Language.
+
 ## 0.1.7 (2026-12-09)
 
 ### Reading tweaks

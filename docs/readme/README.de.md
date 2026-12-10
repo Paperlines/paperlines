@@ -17,7 +17,7 @@ Eine kostenlose Open-Source-Literaturverwaltung für macOS, Windows und Linux: I
 
 Kostenlos · Open Source · Kein Konto · Keine Cloud · Keine Telemetrie
 
-[English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · **Deutsch** · [简体中文](README.zh.md) · [日本語](README.ja.md) · [हिन्दी](README.hi.md)
+[English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · **Deutsch** · [Italiano](README.it.md) · [Português (Brasil)](README.pt.md) · [Русский](README.ru.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md)
 
 </div>
 

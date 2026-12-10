@@ -17,7 +17,7 @@ macOS、Windows、Linux 向けの無料・オープンソースの文献管理�
 
 無料 · オープンソース · アカウント不要 · クラウドなし · テレメトリなし
 
-[English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [简体中文](README.zh.md) · **日本語** · [हिन्दी](README.hi.md)
+[English](../../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português (Brasil)](README.pt.md) · [Русский](README.ru.md) · [简体中文](README.zh.md) · **日本語** · [한국어](README.ko.md) · [हिन्दी](README.hi.md)
 
 </div>
 
