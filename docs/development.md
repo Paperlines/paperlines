@@ -50,7 +50,7 @@ The in-app updater can be tried in the browser build with `/?update` (the fake b
 
 ## Nix
 
-`flake.nix` builds the app and CLI (`nix/package.nix`, via nixpkgs' `cargo-tauri.hook`), and `nix develop` gives a shell with Rust, Node, pnpm, cargo-tauri and the WebKitGTK libraries. Then `pnpm install && pnpm tauri dev` as usual.
+`flake.nix` has two packages. `default` (`nix/binary.nix`) repackages the official release `.deb` (version, URL and hash per system in `nix/release.json`; nothing is compiled), which is what `nix profile install github:Paperlines/paperlines`, the NixOS/home-manager modules (`nix/module.nix`) and the overlay use. After each release the **nix-hashes** job of the Release workflow runs `scripts/nix-release.mjs` and commits the new `nix/release.json` to `main` (so `main` can't be branch-protected against that push, or the job needs a token that may). `source` (`nix/package.nix`) builds the app and CLI from the checkout (via nixpkgs' `cargo-tauri.hook`), and `nix develop` gives a shell with Rust, Node, pnpm, cargo-tauri and the WebKitGTK libraries. Then `pnpm install && pnpm tauri dev` as usual.
 
 - Cargo dependencies come from `Cargo.lock` directly. pnpm dependencies need a fixed-output hash: after any change to `pnpm-lock.yaml`, run `nix build`; it fails with `got: sha256-…`. Put that value into `pnpmDeps.hash` in `nix/package.nix`. The `nix` CI job fails the same way, and its log shows the hash.
 - Commit `flake.lock` (created by the first `nix build`); `nix flake update` moves nixpkgs forward.

@@ -317,3 +317,25 @@ jobs:
           gh release upload "${{ needs.prepare.outputs.tag }}" "$RUNNER_TEMP/paperlines-browser-extension.zip" --clobber
       - name: latest.json, release notes with contributors, publish
         run: node scripts/release.mjs publish "${{ needs.prepare.outputs.tag }}"
+
+  # the flake installs the official .deb (nix/binary.nix): record this release's hashes on main
+  nix-hashes:
+    needs: [prepare, publish]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 26, package-manager-cache: false }
+      - name: Write nix/release.json and commit it
+        run: |
+          node scripts/nix-release.mjs "${{ needs.prepare.outputs.tag }}"
+          git diff --quiet nix/release.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nix/release.json
+          git commit -m "Nix: install release ${{ needs.prepare.outputs.version }}"
+          git push origin main

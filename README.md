@@ -94,7 +94,7 @@ Research reading happens in three places at once: a reference manager, a notes a
 | **Windows** 10/11, x64 | [Paperlines_0.1.8_x64-setup.exe](https://github.com/Paperlines/paperlines/releases/download/v0.1.8/Paperlines_0.1.8_x64-setup.exe) (no admin needed) | [.msi](https://github.com/Paperlines/paperlines/releases/download/v0.1.8/Paperlines_0.1.8_x64_en-US.msi) |
 | **Linux**, x86_64 | [Paperlines_0.1.8_amd64.AppImage](https://github.com/Paperlines/paperlines/releases/download/v0.1.8/Paperlines_0.1.8_amd64.AppImage) | [.deb](https://github.com/Paperlines/paperlines/releases/download/v0.1.8/Paperlines_0.1.8_amd64.deb) · [.rpm](https://github.com/Paperlines/paperlines/releases/download/v0.1.8/Paperlines-0.1.8-1.x86_64.rpm) · [CLI](https://github.com/Paperlines/paperlines/releases/download/v0.1.8/paperlines-x86_64-unknown-linux-gnu) |
 | **Linux**, aarch64 | [Paperlines_0.1.8_aarch64.AppImage](https://github.com/Paperlines/paperlines/releases/download/v0.1.8/Paperlines_0.1.8_aarch64.AppImage) | [.deb](https://github.com/Paperlines/paperlines/releases/download/v0.1.8/Paperlines_0.1.8_arm64.deb) · [.rpm](https://github.com/Paperlines/paperlines/releases/download/v0.1.8/Paperlines-0.1.8-1.aarch64.rpm) · [CLI](https://github.com/Paperlines/paperlines/releases/download/v0.1.8/paperlines-aarch64-unknown-linux-gnu) |
-| **NixOS** | `nix profile install github:Paperlines/paperlines` | see the notes below |
+| **NixOS** | `nix profile install github:Paperlines/paperlines` | module, overlay, from source: see the notes below |
 
 Every file is on the [Releases page](https://github.com/Paperlines/paperlines/releases/latest). Linux packages need glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 and later).
 
@@ -117,21 +117,26 @@ When a new version is out, Paperlines tells you the next time it opens: what's n
 
 **Linux.** The `.deb` and `.rpm` packages install the CLI as `paperlines`. For the AppImage, put the separate `paperlines-<triple>` file on your PATH, or use **Settings → Command line → Install command-line tool**.
 
-**NixOS.** The repository is a flake that builds the app and the CLI from source (x86_64 and aarch64):
+**NixOS.** The repository is a flake that installs the official release build in seconds (nothing is compiled; x86_64 and aarch64). No nixpkgs entry is needed:
 
 ```sh
 nix run github:Paperlines/paperlines            # try it
 nix profile install github:Paperlines/paperlines
 ```
 
-In a NixOS or home-manager configuration, add the flake as an input and use its overlay:
+Declaratively, add the flake as an input and enable the module (NixOS, or home-manager with `homeManagerModules.default`):
 
 ```nix
-nixpkgs.overlays = [ inputs.paperlines.overlays.default ];
-environment.systemPackages = [ pkgs.paperlines ];   # or home.packages
+# flake.nix
+inputs.paperlines.url = "github:Paperlines/paperlines";
+
+# NixOS configuration
+imports = [ inputs.paperlines.nixosModules.default ];
+programs.paperlines.enable = true;
 ```
 
-This installs the app with its desktop entry and icon, and the `paperlines` command. Notes:
+Or use the overlay (`nixpkgs.overlays = [ inputs.paperlines.overlays.default ];`, then `pkgs.paperlines`). The app comes with its desktop entry and icon, and the `paperlines` command. To update, run `nix flake update paperlines` (or `nix profile upgrade paperlines`). Notes:
+- To build from source instead, use `packages.<system>.source` (`programs.paperlines.package = inputs.paperlines.packages.${pkgs.system}.source;`). It compiles Rust and the UI, which takes a while.
 - API keys go to the Secret Service. Enable one (`services.gnome.gnome-keyring.enable = true;`, or KeePassXC); without it they are kept in an encrypted file instead.
 - The AppImage does not run on NixOS as is; use the flake (or `appimage-run`).
 

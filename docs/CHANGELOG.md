@@ -6,6 +6,10 @@
 
 - Paperlines now has a native installer for Windows 10/11 on ARM64 PCs (`…_arm64-setup.exe`), which updates itself like the x64 one.
 
+### Easier on NixOS
+
+- `nix profile install github:Paperlines/paperlines` now installs the release build in seconds instead of compiling it, and a NixOS / home-manager module (`programs.paperlines.enable = true;`) is included. No nixpkgs needed.
+
 ### A table of contents in the reader
 
 - PDFs that have an outline now get an Outline button in the toolbar: it opens a sidebar with the paper's sections, highlights the one you're reading, and jumps to a section when you click it.

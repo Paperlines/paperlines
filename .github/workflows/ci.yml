@@ -143,7 +143,8 @@ jobs:
           name: cli-${{ matrix.name }}
           path: src-tauri/binaries/*
 
-  # NixOS: the flake builds the app and CLI from source (also catches a stale pnpm hash)
+  # NixOS: the flake installs the latest release (.#default) and builds from source (.#source,
+  # which also catches a stale pnpm hash)
   nix:
     runs-on: ubuntu-latest
     steps:
@@ -152,10 +153,15 @@ jobs:
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
-      - run: nix build -L .#default
-      - run: nix flake check -L
-      - name: The package has the app, the CLI and a desktop entry named after the app ID
+      - name: The release build starts (autoPatchelf fails the build on a missing library)
         run: |
+          nix build -L .#default
           ls result/bin
           ls result/share/applications
-          ./result/bin/$(jq -r .cliCommand branding/branding.json) --version
+      - run: nix build -L .#source --out-link source
+      - run: nix flake check -L
+      - name: The source build has the app, the CLI and a desktop entry named after the app ID
+        run: |
+          ls source/bin
+          ls source/share/applications
+          ./source/bin/$(jq -r .cliCommand branding/branding.json) --version

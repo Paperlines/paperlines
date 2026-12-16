@@ -12,30 +12,64 @@
         "aarch64-linux"
       ];
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      # built from this checkout (slow: Rust + pnpm)
       package =
         pkgs:
         pkgs.callPackage ./nix/package.nix {
           inherit branding;
           src = self;
         };
+      # the official release, repackaged from its .deb (fast: nothing is compiled)
+      binary =
+        pkgs:
+        pkgs.callPackage ./nix/binary.nix {
+          inherit branding;
+          release = builtins.fromJSON (builtins.readFile ./nix/release.json);
+        };
+      module = import ./nix/module.nix { inherit self branding; };
     in
     {
       packages = forAll (pkgs: {
-        default = package pkgs;
-        ${branding.binaryName} = package pkgs;
+        # the release build: `nix profile install github:Paperlines/paperlines` takes seconds
+        default = binary pkgs;
+        ${branding.binaryName} = binary pkgs;
+        source = package pkgs;
       });
 
-      # NixOS / home-manager: nixpkgs.overlays = [ inputs.<name>.overlays.default ];
-      overlays.default = final: _prev: { ${branding.binaryName} = package final; };
+      # NixOS:        imports = [ inputs.<name>.nixosModules.default ]; programs.<name>.enable = true;
+      # home-manager: imports = [ inputs.<name>.homeManagerModules.default ]; programs.<name>.enable = true;
+      nixosModules.default =
+        { config, lib, pkgs, ... }:
+        {
+          imports = [ module ];
+          config = lib.mkIf config.programs.${branding.binaryName}.enable {
+            environment.systemPackages = [ config.programs.${branding.binaryName}.package ];
+          };
+        };
+      homeManagerModules.default =
+        { config, lib, pkgs, ... }:
+        {
+          imports = [ module ];
+          config = lib.mkIf config.programs.${branding.binaryName}.enable {
+            home.packages = [ config.programs.${branding.binaryName}.package ];
+          };
+        };
+
+      # or: nixpkgs.overlays = [ inputs.<name>.overlays.default ]; (pkgs.<name> = release build,
+      # pkgs.<name>-source = built from source)
+      overlays.default = final: _prev: {
+        ${branding.binaryName} = binary final;
+        "${branding.binaryName}-source" = package final;
+      };
 
       apps = forAll (pkgs: {
         default = {
           type = "app";
-          program = "${package pkgs}/bin/${branding.binaryName}-app";
+          program = "${binary pkgs}/bin/${branding.binaryName}-app";
         };
         cli = {
           type = "app";
-          program = "${package pkgs}/bin/${branding.cliCommand}";
+          program = "${binary pkgs}/bin/${branding.cliCommand}";
         };
       });
 
@@ -61,8 +95,11 @@
         };
       });
 
+      # `nix flake check` builds from source, which also catches a stale pnpm hash; the release
+      # build is checked after each release
       checks = forAll (pkgs: {
         package = package pkgs;
+        release = binary pkgs;
       });
 
       formatter = forAll (pkgs: pkgs.nixfmt-rfc-style);
