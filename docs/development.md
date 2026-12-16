@@ -65,13 +65,12 @@ The in-app updater can be tried in the browser build with `/?update` (the fake b
 - Releases attach `paperlines-browser-extension.zip` (same name every time). To try it: unzip, `chrome://extensions` → Developer mode → Load unpacked.
 - `CHROME_EXTENSION_TEST=1 pnpm test:e2e extension` runs the extension in real Chrome for Testing against the debug CLI and a temporary library (`pnpm exec playwright install chromium` and `cargo build -p paperlines-cli` first).
 
-## nixpkgs
+## NUR
 
-Paperlines is packaged in NixOS/nixpkgs as `pkgs/by-name/pa/paperlines/package.nix` (maintainer: `yoav-yosifor`). The same file is kept here as `nix/nixpkgs/package.nix`.
+NixOS/nixpkgs declined the package for now (PR #593622: the project isn't yet mature enough for inclusion), so it is published in the NUR repository [yoav-yosifor/nur-packages](https://github.com/yoav-yosifor/nur-packages) (`pkgs/paperlines/default.nix`; once registered in nix-community/NUR it is `nur.repos.yoav-yosifor.paperlines`).
 
-- New versions reach nixpkgs through its update bot, r-ryantm, which uses the package's `passthru.updateScript` (`nix-update`) to set the version and recompute the source, Cargo and pnpm hashes, and opens a pull request for the maintainer to review.
-- To check a change to the recipe before proposing it, run Actions → **nixpkgs package** with a released version: it builds the recipe against nixos-unstable, fills in the hashes, checks the binaries and the desktop entry, and saves the formatted file as an artifact.
-- nixpkgs' [automation/AI policy](https://github.com/NixOS/nixpkgs/blob/master/CONTRIBUTING.md#automationai-policy) applies to contributions there: a person reviews and answers for every change, commits made with an AI tool carry an `Assisted-by:` trailer, and pull request descriptions and comments are written by the contributor.
+- Its **update** workflow runs `nix-update` weekly, builds the package and commits the new version and hashes. Run it by hand after a release to pick the release up sooner.
+- `nix/nixpkgs/package.nix` is the recipe as submitted to nixpkgs, kept for a later attempt. If that PR is reopened, nixpkgs' [automation/AI policy](https://github.com/NixOS/nixpkgs/blob/master/CONTRIBUTING.md#automationai-policy) applies: a person reviews and answers for every change, commits made with an AI tool carry an `Assisted-by:` trailer, and pull request descriptions and comments are written by the contributor.
 - The app doesn't check for updates by itself when installed by Nix, deb or rpm (`platform::packaged()`): the package manager updates it.
 
 ## Linux desktop integration
@@ -85,9 +84,9 @@ The module compiles on every Unix, so `cargo clippy` on macOS checks it; only Li
 
 ## Windows
 
-Windows 10/11 (x64). Install Rust (rustup, MSVC toolchain), Node 26 with pnpm, and the WebView2 runtime (preinstalled on Windows 11). Then `pnpm install && pnpm tauri dev`. `pnpm tauri build` makes `target/release/bundle/nsis/*-setup.exe` (per-user install, no admin) and `target/release/bundle/msi/*.msi`; the `paperlines.exe` command-line tool is installed next to the app (Settings ▸ Command Line shows its path; add that folder to PATH to use it in a terminal).
+Windows 10/11 (x64 and ARM64). Install Rust (rustup, MSVC toolchain), Node 26 with pnpm, and the WebView2 runtime (preinstalled on Windows 11). Then `pnpm install && pnpm tauri dev`. `pnpm tauri build` makes `target/release/bundle/nsis/*-setup.exe` (per-user install, no admin) and `target/release/bundle/msi/*.msi`; the `paperlines.exe` command-line tool is installed next to the app (Settings ▸ Command Line shows its path; add that folder to PATH to use it in a terminal).
 
-Where things live: library and settings in `%APPDATA%\Paperlines`, cache in `%LOCALAPPDATA%\Paperlines\cache`, API keys in Windows Credential Manager. Agents installed with npm are found as `claude.cmd` / `codex.cmd` in `%APPDATA%\npm`; background commands start without a console window. CI (`.github/workflows/ci.yml`) builds and tests on `windows-latest` alongside macOS and Linux. A Mac can't check Windows locally (`ring` and SQLite need the Windows SDK headers), so CI is where Windows is verified.
+Where things live: library and settings in `%APPDATA%\Paperlines`, cache in `%LOCALAPPDATA%\Paperlines\cache`, API keys in Windows Credential Manager. Agents installed with npm are found as `claude.cmd` / `codex.cmd` in `%APPDATA%\npm`; background commands start without a console window. CI (`.github/workflows/ci.yml`) builds and tests on `windows-latest` alongside macOS and Linux. The ARM64 installer is cross-compiled on the x64 runner (`--target aarch64-pc-windows-msvc --bundles nsis`: WiX can't build an ARM64 `.msi`), so the ARM64 build is checked only for compiling and bundling; the updater key is `windows-aarch64`. A Mac can't check Windows locally (`ring` and SQLite need the Windows SDK headers), so CI is where Windows is verified.
 
 ## Signing and notarization
 
