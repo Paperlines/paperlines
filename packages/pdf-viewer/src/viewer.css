@@ -15,8 +15,14 @@
   background: var(--bg);
   flex-wrap: wrap;
 }
+.pv-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
 .pv-scroll {
   flex: 1;
+  min-width: 0;
   overflow: auto;
   position: relative;
   outline: none;
@@ -269,4 +275,60 @@
 .pv-toolbar .icon-btn.on {
   background: var(--accent-soft);
   color: var(--accent);
+}
+
+/* table of contents */
+.pv-outline {
+  flex: none;
+  width: 240px;
+  overflow: auto;
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+  padding: 6px 4px;
+}
+.pv-outline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pv-outline-list .pv-outline-list {
+  padding-left: 12px;
+}
+.pv-outline-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.pv-outline-item:hover:not(:disabled) {
+  background: var(--bg-subtle);
+}
+.pv-outline-item:disabled {
+  color: var(--fg-muted);
+  cursor: default;
+}
+.pv-outline-item.on {
+  background: var(--bg-subtle);
+  font-weight: 600;
+}
+.pv-outline-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pv-outline-page {
+  flex: none;
+  color: var(--fg-muted);
+  font-size: 11px;
 }

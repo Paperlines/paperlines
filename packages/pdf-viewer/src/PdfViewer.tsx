@@ -11,6 +11,7 @@ import {
   type PageText,
 } from "./find";
 import { type Box, hitTest, mergeLines, normalizeRects, rectFromPoints } from "./geometry";
+import { currentOutlinePath, loadOutline, type OutlineEntry } from "./outline";
 import { loadPdf, type PDFDocumentProxy } from "./pdf";
 import { anchoredScroll, clampZoom, wheelFactor, ZOOM_STEP } from "./zoom";
 import "./viewer.css";
@@ -58,6 +59,7 @@ export interface ViewerStrings {
   findCount(i: number, n: number): string;
   noMatches: string;
   searching: string;
+  outline: string;
 }
 
 /** One search hit: its page and boxes (0-1 of the page). */
@@ -309,6 +311,46 @@ function ToolIcon({ tool }: { tool: Tool }) {
   );
 }
 
+function OutlineList(p: {
+  entries: OutlineEntry[];
+  /** Indexes down to the section being read; only meaningful while `depth` follows it. */
+  path: number[];
+  depth: number;
+  onGo(page: number): void;
+}) {
+  return (
+    <ul className="pv-outline-list">
+      {p.entries.map((e, i) => {
+        const here = p.path[p.depth] === i;
+        const reading = here && p.path.length === p.depth + 1;
+        return (
+          <li key={i}>
+            <button
+              type="button"
+              className={`pv-outline-item${reading ? " on" : ""}`}
+              aria-current={reading ? "location" : undefined}
+              disabled={e.page === null}
+              title={e.title}
+              onClick={() => e.page !== null && p.onGo(e.page)}
+            >
+              <span className="pv-outline-title">{e.title}</span>
+              {e.page !== null && <span className="pv-outline-page">{e.page}</span>}
+            </button>
+            {e.items.length > 0 && (
+              <OutlineList
+                entries={e.items}
+                path={here ? p.path : []}
+                depth={p.depth + 1}
+                onGo={p.onGo}
+              />
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function PdfViewer(props: PdfViewerProps) {
   const { data, highlights, colors, focus, strings: s } = props;
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
@@ -320,6 +362,8 @@ export function PdfViewer(props: PdfViewerProps) {
   const [tool, setTool] = useState<Tool>("highlight");
   const [visible, setVisible] = useState<Set<number>>(new Set([1]));
   const [current, setCurrent] = useState(1);
+  const [outline, setOutline] = useState<OutlineEntry[]>([]);
+  const [outlineOpen, setOutlineOpen] = useState(false);
   const [popup, setPopup] = useState<Popup>(null);
   const [flashId, setFlashId] = useState<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -343,6 +387,7 @@ export function PdfViewer(props: PdfViewerProps) {
     let live = true;
     let loaded = null as PDFDocumentProxy | null;
     setDoc(null);
+    setOutline([]);
     setError(null);
     setSizes({});
     texts.current = new Map();
@@ -356,6 +401,7 @@ export function PdfViewer(props: PdfViewerProps) {
         if (!live) return;
         setBase({ w: vp.width, h: vp.height });
         setDoc(d);
+        loadOutline(d).then((o) => live && setOutline(o));
       })
       .catch((e) => live && setError(String(e?.message ?? e)));
     return () => {
@@ -748,6 +794,13 @@ export function PdfViewer(props: PdfViewerProps) {
     return m;
   }, [hits, hitIndex]);
 
+  const goToPage = (page: number) => {
+    const el = pageEls.current.get(page);
+    const sc = scrollRef.current;
+    if (el && sc) sc.scrollTo({ top: el.offsetTop - 12 });
+  };
+  const outlinePath = useMemo(() => currentOutlinePath(outline, current), [outline, current]);
+
   const onScroll = () => {
     const sc = scrollRef.current;
     if (!sc) return;
@@ -836,6 +889,31 @@ export function PdfViewer(props: PdfViewerProps) {
           ))}
         </div>
         <span className="spacer" />
+        {outline.length > 0 && (
+          <button
+            type="button"
+            className={`icon-btn${outlineOpen ? " on" : ""}`}
+            aria-label={s.outline}
+            title={s.outline}
+            aria-pressed={outlineOpen}
+            onClick={() => setOutlineOpen(!outlineOpen)}
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M8 6h13M8 12h13M8 18h13" />
+              <path d="M3 6h.01M3 12h.01M3 18h.01" />
+            </svg>
+          </button>
+        )}
         <button
           type="button"
           className={`icon-btn${findOpen ? " on" : ""}`}
@@ -964,131 +1042,138 @@ export function PdfViewer(props: PdfViewerProps) {
           </button>
         </div>
       )}
-      <div className="pv-scroll" ref={scrollRef} onScroll={onScroll} onMouseUp={onMouseUp}>
-        {error && (
-          <div className="pv-status">
-            {s.failed}: {error}
-          </div>
+      <div className="pv-body">
+        {outlineOpen && outline.length > 0 && (
+          <nav className="pv-outline" aria-label={s.outline}>
+            <OutlineList entries={outline} path={outlinePath} depth={0} onGo={goToPage} />
+          </nav>
         )}
-        {!doc && !error && <div className="pv-status">{s.loading}</div>}
-        <div className="pv-pages" ref={pagesRef}>
-          {doc &&
-            pages.map((n) => (
-              <PageView
-                key={n}
-                doc={doc}
-                num={n}
-                scale={scale}
-                visible={visible.has(n)}
-                size={sizeOf(n)}
-                onSize={onSize}
-                highlights={highlights.filter((h) => h.page === n)}
-                activeId={existing?.id ?? null}
-                flashId={flashId}
-                finds={hitsByPage.get(n)?.rects ?? NO_FINDS}
-                activeFind={hitsByPage.get(n)?.active ?? -1}
-                tool={tool}
-                registerEl={registerEl}
-                onRect={(page, r, at) => {
-                  const c = toContent(at.x, at.y);
-                  setPopup({
-                    type: "draft",
-                    draft: { kind: "rect", parts: [{ page, rects: [r] }], text: null },
-                    x: c.x,
-                    y: c.y + 6,
-                  });
-                }}
+        <div className="pv-scroll" ref={scrollRef} onScroll={onScroll} onMouseUp={onMouseUp}>
+          {error && (
+            <div className="pv-status">
+              {s.failed}: {error}
+            </div>
+          )}
+          {!doc && !error && <div className="pv-status">{s.loading}</div>}
+          <div className="pv-pages" ref={pagesRef}>
+            {doc &&
+              pages.map((n) => (
+                <PageView
+                  key={n}
+                  doc={doc}
+                  num={n}
+                  scale={scale}
+                  visible={visible.has(n)}
+                  size={sizeOf(n)}
+                  onSize={onSize}
+                  highlights={highlights.filter((h) => h.page === n)}
+                  activeId={existing?.id ?? null}
+                  flashId={flashId}
+                  finds={hitsByPage.get(n)?.rects ?? NO_FINDS}
+                  activeFind={hitsByPage.get(n)?.active ?? -1}
+                  tool={tool}
+                  registerEl={registerEl}
+                  onRect={(page, r, at) => {
+                    const c = toContent(at.x, at.y);
+                    setPopup({
+                      type: "draft",
+                      draft: { kind: "rect", parts: [{ page, rects: [r] }], text: null },
+                      x: c.x,
+                      y: c.y + 6,
+                    });
+                  }}
+                />
+              ))}
+          </div>
+          {popup?.type === "draft" && (
+            <div
+              className="pv-popup"
+              style={popupStyle(popup.x, popup.y)}
+              role="dialog"
+              aria-label={s[popup.draft.kind]}
+            >
+              <div className="pv-colors">
+                {colors.map((c) => (
+                  <button
+                    key={c.color}
+                    type="button"
+                    className="pv-color"
+                    style={hlVar(c.color)}
+                    title={c.label}
+                    aria-label={c.label}
+                    onClick={() => finishDraft(c.color, false)}
+                  />
+                ))}
+              </div>
+              <div className="pv-actions">
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => finishDraft(colors[0]?.color ?? "yellow", true)}
+                >
+                  {s.quote}
+                </button>
+              </div>
+            </div>
+          )}
+          {existing && popup?.type === "existing" && (
+            <div
+              className="pv-popup"
+              style={popupStyle(popup.x, popup.y)}
+              role="dialog"
+              aria-label={existing.text ?? s[existing.kind]}
+            >
+              <div className="pv-colors">
+                {colors.map((c) => (
+                  <button
+                    key={c.color}
+                    type="button"
+                    className={`pv-color${existing.color === c.color ? " on" : ""}`}
+                    style={hlVar(c.color)}
+                    title={c.label}
+                    aria-label={c.label}
+                    aria-pressed={existing.color === c.color}
+                    onClick={() => props.onUpdate(existing.id, { color: c.color })}
+                  />
+                ))}
+              </div>
+              <textarea
+                key={existing.id}
+                className="input"
+                rows={2}
+                placeholder={s.comment}
+                aria-label={s.comment}
+                defaultValue={existing.comment ?? ""}
+                onBlur={(e) =>
+                  e.target.value !== (existing.comment ?? "") &&
+                  props.onUpdate(existing.id, { comment: e.target.value })
+                }
               />
-            ))}
+              <div className="pv-actions">
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={() => {
+                    props.onDelete(existing.id);
+                    setPopup(null);
+                  }}
+                >
+                  {s.delete}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    props.onQuote(existing.id);
+                    setPopup(null);
+                  }}
+                >
+                  {s.quote}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
-        {popup?.type === "draft" && (
-          <div
-            className="pv-popup"
-            style={popupStyle(popup.x, popup.y)}
-            role="dialog"
-            aria-label={s[popup.draft.kind]}
-          >
-            <div className="pv-colors">
-              {colors.map((c) => (
-                <button
-                  key={c.color}
-                  type="button"
-                  className="pv-color"
-                  style={hlVar(c.color)}
-                  title={c.label}
-                  aria-label={c.label}
-                  onClick={() => finishDraft(c.color, false)}
-                />
-              ))}
-            </div>
-            <div className="pv-actions">
-              <button
-                type="button"
-                className="btn"
-                onClick={() => finishDraft(colors[0]?.color ?? "yellow", true)}
-              >
-                {s.quote}
-              </button>
-            </div>
-          </div>
-        )}
-        {existing && popup?.type === "existing" && (
-          <div
-            className="pv-popup"
-            style={popupStyle(popup.x, popup.y)}
-            role="dialog"
-            aria-label={existing.text ?? s[existing.kind]}
-          >
-            <div className="pv-colors">
-              {colors.map((c) => (
-                <button
-                  key={c.color}
-                  type="button"
-                  className={`pv-color${existing.color === c.color ? " on" : ""}`}
-                  style={hlVar(c.color)}
-                  title={c.label}
-                  aria-label={c.label}
-                  aria-pressed={existing.color === c.color}
-                  onClick={() => props.onUpdate(existing.id, { color: c.color })}
-                />
-              ))}
-            </div>
-            <textarea
-              key={existing.id}
-              className="input"
-              rows={2}
-              placeholder={s.comment}
-              aria-label={s.comment}
-              defaultValue={existing.comment ?? ""}
-              onBlur={(e) =>
-                e.target.value !== (existing.comment ?? "") &&
-                props.onUpdate(existing.id, { comment: e.target.value })
-              }
-            />
-            <div className="pv-actions">
-              <button
-                type="button"
-                className="btn btn-danger"
-                onClick={() => {
-                  props.onDelete(existing.id);
-                  setPopup(null);
-                }}
-              >
-                {s.delete}
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  props.onQuote(existing.id);
-                  setPopup(null);
-                }}
-              >
-                {s.quote}
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

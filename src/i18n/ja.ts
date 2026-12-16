@@ -835,6 +835,7 @@ export const ja: Catalog = {
   "reader.findCount": "{i} / {n}",
   "reader.noMatches": "一致なし",
   "reader.searching": "検索中…",
+  "reader.outline": "アウトライン",
   "projects.saveBib": ".bib を保存…",
   "projects.saveBibFor": "{name} の .bib を保存",
   "projects.bibFile": "BibTeX ファイル",

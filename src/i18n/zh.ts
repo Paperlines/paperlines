@@ -797,6 +797,7 @@ export const zh: Catalog = {
   "reader.findCount": "{i}/{n}",
   "reader.noMatches": "无匹配结果",
   "reader.searching": "正在搜索…",
+  "reader.outline": "大纲",
   "projects.saveBib": "将 .bib 另存为…",
   "projects.saveBibFor": "保存 {name} 的 .bib",
   "projects.bibFile": "BibTeX 文件",

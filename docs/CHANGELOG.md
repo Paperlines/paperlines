@@ -2,6 +2,14 @@
 
 ## 0.1.8 (2026-12-10)
 
+### Windows on ARM
+
+- Paperlines now has a native installer for Windows 10/11 on ARM64 PCs (`…_arm64-setup.exe`), which updates itself like the x64 one.
+
+### A table of contents in the reader
+
+- PDFs that have an outline now get an Outline button in the toolbar: it opens a sidebar with the paper's sections, highlights the one you're reading, and jumps to a section when you click it.
+
 ### More languages
 
 - Paperlines is now also available in Italiano, Português (Brasil), Русский and 한국어. Change it in Settings ▸ General ▸ Language.

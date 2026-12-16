@@ -824,6 +824,7 @@ export const ko: Catalog = {
   "reader.findCount": "{n}개 중 {i}번째",
   "reader.noMatches": "일치하는 항목 없음",
   "reader.searching": "검색 중…",
+  "reader.outline": "개요",
   "projects.saveBib": ".bib 다른 이름으로 저장…",
   "projects.saveBibFor": "{name}의 .bib 저장",
   "projects.bibFile": "BibTeX 파일",

@@ -879,6 +879,7 @@ export const ru: Catalog = {
   "reader.findCount": "{i} из {n}",
   "reader.noMatches": "Совпадений нет",
   "reader.searching": "Поиск…",
+  "reader.outline": "Оглавление",
   "projects.saveBib": "Сохранить .bib как…",
   "projects.saveBibFor": "Сохранить .bib для {name}",
   "projects.bibFile": "Файл BibTeX",

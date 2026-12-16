@@ -837,6 +837,7 @@ export const en = {
   "reader.findCount": "{i} of {n}",
   "reader.noMatches": "No matches",
   "reader.searching": "Searching…",
+  "reader.outline": "Outline",
   "projects.saveBib": "Save .bib as…",
   "projects.saveBibFor": "Save .bib for {name}",
   "projects.bibFile": "BibTeX file",

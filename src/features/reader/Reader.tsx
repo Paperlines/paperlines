@@ -33,6 +33,7 @@ const strings: ViewerStrings = {
   findCount: (i, n) => t("reader.findCount", { i, n }),
   noMatches: t("reader.noMatches"),
   searching: t("reader.searching"),
+  outline: t("reader.outline"),
 };
 
 // one shared empty list: a fresh [] per read makes the store snapshot change on every render

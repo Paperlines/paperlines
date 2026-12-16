@@ -856,6 +856,7 @@ export const de: Catalog = {
   "reader.findCount": "{i} von {n}",
   "reader.noMatches": "Keine Treffer",
   "reader.searching": "Suche…",
+  "reader.outline": "Gliederung",
   "projects.saveBib": ".bib speichern unter…",
   "projects.saveBibFor": ".bib für {name} speichern",
   "projects.bibFile": "BibTeX-Datei",

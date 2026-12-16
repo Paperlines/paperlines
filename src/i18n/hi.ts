@@ -831,6 +831,7 @@ export const hi: Catalog = {
   "reader.findCount": "{n} में से {i}",
   "reader.noMatches": "कोई मिलान नहीं",
   "reader.searching": "खोजा जा रहा है…",
+  "reader.outline": "रूपरेखा",
   "projects.saveBib": ".bib इस रूप में सहेजें…",
   "projects.saveBibFor": "{name} के लिए .bib सहेजें",
   "projects.bibFile": "BibTeX फ़ाइल",

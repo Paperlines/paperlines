@@ -855,6 +855,7 @@ export const it: Catalog = {
   "reader.findCount": "{i} di {n}",
   "reader.noMatches": "Nessun risultato",
   "reader.searching": "Ricerca…",
+  "reader.outline": "Struttura",
   "projects.saveBib": "Salva .bib come…",
   "projects.saveBibFor": "Salva il .bib di {name}",
   "projects.bibFile": "File BibTeX",
