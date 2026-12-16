@@ -1,6 +1,6 @@
 # What's new
 
-## 0.1.8 (2026-12-10)
+## Unreleased
 
 ### Windows on ARM
 
@@ -13,6 +13,8 @@
 ### A table of contents in the reader
 
 - PDFs that have an outline now get an Outline button in the toolbar: it opens a sidebar with the paper's sections, highlights the one you're reading, and jumps to a section when you click it.
+
+## 0.1.8 (2026-12-10)
 
 ### More languages
 
