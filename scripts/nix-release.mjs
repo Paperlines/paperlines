@@ -23,7 +23,9 @@ execFileSync("gh", ["release", "download", tag, "--pattern", "*.deb", "--dir", d
 const out = { version };
 for (const [system, arch] of Object.entries(debs)) {
   const name = `${displayName}_${version}_${arch}.deb`;
-  const hash = createHash("sha256").update(readFileSync(join(dir, name))).digest("base64");
+  const hash = createHash("sha256")
+    .update(readFileSync(join(dir, name)))
+    .digest("base64");
   out[system] = {
     url: `https://github.com/${repo}/releases/download/${tag}/${encodeURIComponent(name)}`,
     hash: `sha256-${hash}`,
