@@ -81,8 +81,9 @@ export function updaterPlatforms(name) {
   const arm = /aarch64|arm64/.test(name);
   if (name.endsWith(".app.tar.gz")) return [arm ? "darwin-aarch64" : "darwin-x86_64"];
   if (name.endsWith(".AppImage")) return [arm ? "linux-aarch64" : "linux-x86_64"];
-  if (name.endsWith("-setup.exe")) return ["windows-x86_64", "windows-x86_64-nsis"];
-  if (name.endsWith(".msi")) return ["windows-x86_64-msi"];
+  const win = arm ? "windows-aarch64" : "windows-x86_64";
+  if (name.endsWith("-setup.exe")) return [win, `${win}-nsis`];
+  if (name.endsWith(".msi")) return [`${win}-msi`];
   return [];
 }
 

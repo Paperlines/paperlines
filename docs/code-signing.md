@@ -4,7 +4,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 
 ## What is signed
 
-The Windows installers (`Paperlines_<version>_x64-setup.exe`, `Paperlines_<version>_x64_en-US.msi`) and the command-line tool (`paperlines-x86_64-pc-windows-msvc.exe`) on each [release](https://github.com/Paperlines/paperlines/releases). They are built from this repository by the [release workflow](../.github/workflows/release.yml) on GitHub Actions; nothing built on a personal computer is signed.
+The Windows installers (`Paperlines_<version>_x64-setup.exe`, `Paperlines_<version>_x64_en-US.msi`, `Paperlines_<version>_arm64-setup.exe`) and the command-line tools (`paperlines-x86_64-pc-windows-msvc.exe`, `paperlines-aarch64-pc-windows-msvc.exe`) on each [release](https://github.com/Paperlines/paperlines/releases). They are built from this repository by the [release workflow](../.github/workflows/release.yml) on GitHub Actions; nothing built on a personal computer is signed.
 
 ## Team roles
 

@@ -21,6 +21,9 @@ jobs:
           - { os: ubuntu-22.04-arm, name: linux-arm64 }
           # .msi and setup .exe (NSIS); WebView2 comes with Windows 10/11 or is fetched by the installer
           - { os: windows-latest, name: windows-x64 }
+          # cross-compiled on the x64 image (the MSVC ARM64 tools are preinstalled); NSIS only,
+          # because WiX can't build an ARM64 .msi
+          - { os: windows-latest, name: windows-arm64, target: aarch64-pc-windows-msvc, bundles: nsis }
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.name }}
     env:
@@ -90,7 +93,7 @@ jobs:
           fi
 
       # builds the CLI sidecar first (beforeBuildCommand), then .app/.dmg or .deb/.rpm/AppImage
-      - run: pnpm tauri build ${{ matrix.target && format('--target {0}', matrix.target) || '' }}
+      - run: pnpm tauri build ${{ matrix.target && format('--target {0}', matrix.target) || '' }} ${{ matrix.bundles && format('--bundles {0}', matrix.bundles) || '' }}
 
       # the .pkg installer (app into /Applications, CLI into /usr/local/bin); signed when an
       # installer certificate is configured
@@ -133,6 +136,7 @@ jobs:
             target/release/bundle/appimage/*.AppImage
             target/release/bundle/msi/*.msi
             target/release/bundle/nsis/*.exe
+            target/*/release/bundle/nsis/*.exe
       # the command-line tool on its own (Linux: ship it next to the AppImage)
       - uses: actions/upload-artifact@v6
         with:

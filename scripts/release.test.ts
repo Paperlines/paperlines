@@ -66,6 +66,10 @@ describe("release helpers", () => {
       "windows-x86_64-nsis",
     ]);
     expect(updaterPlatforms("Paperlines_0.2.0_x64_en-US.msi")).toEqual(["windows-x86_64-msi"]);
+    expect(updaterPlatforms("Paperlines_0.2.0_arm64-setup.exe")).toEqual([
+      "windows-aarch64",
+      "windows-aarch64-nsis",
+    ]);
     expect(updaterPlatforms("Paperlines_0.2.0_amd64.deb")).toEqual([]);
     expect(updaterPlatforms("Paperlines_aarch64.dmg")).toEqual([]);
   });
