@@ -13,7 +13,8 @@ export type DialogName =
   | "updateDetails"
   | "connection"
   | "connectionTypes"
-  | "appUpdate";
+  | "appUpdate"
+  | "whatsNew";
 
 interface DialogState {
   open: DialogName | null;

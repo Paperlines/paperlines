@@ -430,6 +430,7 @@ pub fn run() {
             }
             maintenance::start_daily_backups(app.handle());
             library::start_background(app.handle());
+            library::start_fulltext_indexing(app.handle());
             Ok(())
         });
     // only macOS gets a menu (its menu bar is part of the system). Windows and Linux have none:
@@ -460,6 +461,7 @@ pub fn run() {
             delete_items,
             set_read_status,
             search,
+            library::fulltext_progress,
             list_tags,
             tag_items,
             untag_items,

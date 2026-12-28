@@ -37,6 +37,8 @@ Migrations are ordered SQL files tracked by `PRAGMA user_version`. Never edit a 
 
 `items_fts` holds one document per item (rowid = item id: title, authors, abstract, notes, meta), kept current by SQL triggers on items, item_authors and notes.
 
+**PDF text** (`core::fulltext`, `ops::fulltext`, migration 0011). `attachment_text` holds the text of each PDF (reference list cut off by `import::pdf::strip_references`; an empty body means nothing could be read) and `attachment_text_fts` is an external-content FTS5 index over it, kept by triggers. A PDF without a row is pending: the app's background thread reads a few at a time with the database unlocked (`library::start_fulltext_indexing`, every 10 s for new papers), the CLI does it with `paperlines index [--rebuild]`. `search` runs the normal `items_fts` query first, then a second query over the PDF text with the same qualifiers and negations, and appends those papers after the others; `SearchResult.fulltext_ids` says which came only from the PDF text. Negated words (`-word`) are checked against the metadata index only. The text is extracted with lopdf, so PDFs with unusual font encodings may have little or no text.
+
 Every item gets exactly one paper note (a partial unique index enforces it). Citation edges reference library items only.
 
 ## Import

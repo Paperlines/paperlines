@@ -1,5 +1,15 @@
 # What's new
 
+## Unreleased
+
+### Search inside your PDFs
+
+- Search now also looks at the text of your PDFs (without their reference lists). Papers that match only in the PDF come after the others and are marked "In PDF text". Paperlines reads your PDFs in the background after you update, and the list tells you how far it has got. `paperlines index` does the same from the command line.
+
+### See what changed after an update
+
+- The first time you open a new version, a window shows what's new since the version you had before. You can read it again any time in Settings ▸ Help & About ▸ What's new.
+
 ## 0.1.9 (2026-12-16)
 
 ### Windows on ARM

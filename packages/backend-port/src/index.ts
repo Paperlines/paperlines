@@ -106,6 +106,14 @@ export interface SavedSearch {
 export interface SearchResult {
   ids: number[];
   warnings: string[];
+  /** The ids at the end of `ids` that matched only words inside a PDF's text. */
+  fulltextIds: number[];
+}
+
+/** How many PDFs have had their text read for search. */
+export interface FulltextProgress {
+  indexed: number;
+  total: number;
 }
 
 export interface Candidate {
@@ -676,6 +684,7 @@ export interface BackendPort {
   deleteItems(ids: number[]): Promise<void>;
   setReadStatus(ids: number[], status: ReadStatus): Promise<void>;
   search(query: string): Promise<SearchResult>;
+  fulltextProgress(): Promise<FulltextProgress>;
   listTags(): Promise<TagInfo[]>;
   tagItems(ids: number[], tags: string[]): Promise<void>;
   untagItems(ids: number[], tags: string[]): Promise<void>;

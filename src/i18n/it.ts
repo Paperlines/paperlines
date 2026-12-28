@@ -8,6 +8,15 @@ export const it: Catalog = {
     "Trascina PDF, EPUB o un file .bib in un punto qualsiasi della finestra, oppure inizia da qui:",
   "library.firstAdd": "Aggiungi articoli…",
   "library.noMatches": "Nessun elemento corrisponde",
+  "library.inPdfText": "Nel testo del PDF",
+  "library.inPdfTextHint":
+    "Trovato solo nel testo del PDF, non nel titolo, nell'abstract o nelle note",
+  "library.reading": "Lettura dei PDF per la ricerca: {done} di {total}",
+  "library.readingHint":
+    "Il testo dei tuoi PDF viene letto in background così la ricerca può cercarci dentro",
+  "whatsNew.title": "{name} {v}",
+  "whatsNew.subtitle": "Novità dall'ultimo aggiornamento",
+  "whatsNew.close": "Ho capito",
   "library.count": "{n} elementi",
   "library.count.one": "1 elemento",
   "library.add": "Aggiungi",

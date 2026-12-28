@@ -20,6 +20,7 @@ export const tauriBackend: BackendPort = {
   deleteItems: (ids) => invoke("delete_items", { ids }),
   setReadStatus: (ids, status) => invoke("set_read_status", { ids, status }),
   search: (query) => invoke("search", { query }),
+  fulltextProgress: () => invoke("fulltext_progress"),
   listTags: () => invoke("list_tags"),
   tagItems: (ids, tags) => invoke("tag_items", { ids, tags }),
   untagItems: (ids, tags) => invoke("untag_items", { ids, tags }),

@@ -66,7 +66,7 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
       const results = await backend.search(query);
       if (seq === searchSeq) set({ results });
     } catch (e) {
-      if (seq === searchSeq) set({ results: { ids: [], warnings: [String(e)] } });
+      if (seq === searchSeq) set({ results: { ids: [], warnings: [String(e)], fulltextIds: [] } });
     }
   },
   async save(id, input) {

@@ -8,6 +8,15 @@ export const es: Catalog = {
     "Suelta PDF, EPUB o un archivo .bib en cualquier parte de la ventana, o empieza aquí:",
   "library.firstAdd": "Añadir artículos…",
   "library.noMatches": "Ningún elemento coincide",
+  "library.inPdfText": "En el texto del PDF",
+  "library.inPdfTextHint":
+    "Solo aparece en el texto del PDF, no en el título, el resumen ni las notas",
+  "library.reading": "Leyendo PDF para la búsqueda: {done} de {total}",
+  "library.readingHint":
+    "El texto de tus PDF se lee en segundo plano para que la búsqueda pueda mirar dentro",
+  "whatsNew.title": "{name} {v}",
+  "whatsNew.subtitle": "Novedades desde tu última actualización",
+  "whatsNew.close": "Entendido",
   "library.count": "{n} elementos",
   "library.count.one": "1 elemento",
   "library.add": "Añadir",

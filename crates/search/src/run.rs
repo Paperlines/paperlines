@@ -11,6 +11,10 @@ pub struct SearchResult {
     pub ids: Vec<i64>,
     /// Parts of the query that were ignored, with the reason.
     pub warnings: Vec<String>,
+    /// The ids at the end of `ids` that matched only words inside a PDF's text, not the
+    /// title, authors, abstract, notes or highlights.
+    #[serde(rename = "fulltextIds")]
+    pub fulltext_ids: Vec<i64>,
 }
 
 fn like_escape(s: &str) -> String {
@@ -147,21 +151,27 @@ pub fn search(conn: &Connection, q: &str) -> Result<SearchResult> {
     }
 
     let match_expr = fts_expr(&pos);
+    // what follows the text match in both queries: negated words, then the qualifiers
+    let mut filter = String::new();
+    let mut filter_params: Vec<Value> = Vec::new();
+    if let Some(n) = fts_expr(&neg) {
+        filter.push_str(" AND i.id NOT IN (SELECT rowid FROM items_fts WHERE items_fts MATCH ?)");
+        filter_params.push(Value::Text(n));
+    }
+    for w in &wheres {
+        filter.push_str(" AND ");
+        filter.push_str(w);
+    }
+    filter_params.extend(params);
+
     let mut sql = match &match_expr {
         Some(_) => "SELECT i.id FROM items_fts f JOIN items i ON i.id = f.rowid WHERE items_fts MATCH ? AND i.deleted_at IS NULL".to_string(),
         None => "SELECT i.id FROM items i WHERE i.deleted_at IS NULL".to_string(),
     };
-    let mut all: Vec<Value> = match_expr.into_iter().map(Value::Text).collect();
-    if let Some(n) = fts_expr(&neg) {
-        sql.push_str(" AND i.id NOT IN (SELECT rowid FROM items_fts WHERE items_fts MATCH ?)");
-        all.push(Value::Text(n));
-    }
-    for w in &wheres {
-        sql.push_str(" AND ");
-        sql.push_str(w);
-    }
-    all.extend(params);
-    let ranked = sql.starts_with("SELECT i.id FROM items_fts");
+    let ranked = match_expr.is_some();
+    let mut all: Vec<Value> = match_expr.iter().cloned().map(Value::Text).collect();
+    sql.push_str(&filter);
+    all.extend(filter_params.iter().cloned());
     sql.push_str(if ranked {
         // column weights: title, authors, abstract, notes, meta
         " ORDER BY bm25(items_fts, 10.0, 6.0, 1.0, 2.0, 4.0), i.date_added DESC"
@@ -169,10 +179,37 @@ pub fn search(conn: &Connection, q: &str) -> Result<SearchResult> {
         " ORDER BY i.date_added DESC, i.id DESC"
     });
     let mut stmt = conn.prepare(&sql)?;
-    let ids = stmt
+    let mut ids: Vec<i64> = stmt
         .query_map(params_from_iter(all), |r| r.get(0))?
         .collect::<std::result::Result<_, _>>()?;
-    Ok(SearchResult { ids, warnings })
+
+    // then the papers whose PDF text has all the words but whose other fields don't
+    let mut fulltext_ids = Vec::new();
+    if let Some(m) = match_expr {
+        let mut sql = "SELECT i.id FROM attachment_text_fts x JOIN attachments a ON a.id = x.rowid
+            JOIN items i ON i.id = a.item_id
+            WHERE attachment_text_fts MATCH ? AND i.deleted_at IS NULL"
+            .to_string();
+        sql.push_str(&filter);
+        sql.push_str(" ORDER BY bm25(attachment_text_fts), i.date_added DESC");
+        let mut p = vec![Value::Text(m)];
+        p.extend(filter_params);
+        let mut stmt = conn.prepare(&sql)?;
+        let rows = stmt.query_map(params_from_iter(p), |r| r.get::<_, i64>(0))?;
+        let mut seen: std::collections::HashSet<i64> = ids.iter().copied().collect();
+        for id in rows {
+            let id = id?;
+            if seen.insert(id) {
+                fulltext_ids.push(id);
+            }
+        }
+        ids.extend(&fulltext_ids);
+    }
+    Ok(SearchResult {
+        ids,
+        warnings,
+        fulltext_ids,
+    })
 }
 
 #[cfg(test)]
@@ -285,6 +322,42 @@ mod tests {
         assert_eq!(ids(&l, "cited-by:devlin2019bert"), vec![l.attention]);
         assert_eq!(ids(&l, "is:untagged"), Vec::<i64>::new());
         assert_eq!(ids(&l, "deep year:2019"), vec![l.bert]);
+    }
+
+    #[test]
+    fn words_inside_the_pdf_are_found_after_the_other_matches() {
+        let l = lib();
+        let att = |item: i64, hash: &str| {
+            l.db.conn
+                .execute(
+                    "INSERT INTO attachments(item_id, kind, content_hash) VALUES (?1, 'pdf', ?2)",
+                    paperlines_core::rusqlite::params![item, hash],
+                )
+                .unwrap();
+            l.db.conn.last_insert_rowid()
+        };
+        let a = att(l.attention, "h1");
+        let r = att(l.resnet, "h2");
+        paperlines_core::fulltext::save(&l.db.conn, a, "we use multi-head self-attention and residual layers").unwrap();
+        paperlines_core::fulltext::save(&l.db.conn, r, "skip connections around layers").unwrap();
+        // not in any title or abstract: only the PDF text has it
+        let res = search(&l.db.conn, "skip connections").unwrap();
+        assert_eq!(res.ids, vec![l.resnet]);
+        assert_eq!(res.fulltext_ids, vec![l.resnet]);
+        // a match in the title or abstract comes first and is not marked as text-only
+        let res = search(&l.db.conn, "residual").unwrap();
+        assert_eq!(res.ids, vec![l.resnet, l.attention]);
+        assert_eq!(res.fulltext_ids, vec![l.attention]);
+        // qualifiers still narrow the text matches
+        assert_eq!(
+            search(&l.db.conn, "residual tag:ml/nlp").unwrap().ids,
+            vec![l.attention]
+        );
+        // trashed papers don't show up
+        l.db.conn
+            .execute("UPDATE items SET deleted_at = '2026-01-01' WHERE id = ?1", [l.resnet])
+            .unwrap();
+        assert!(search(&l.db.conn, "skip connections").unwrap().ids.is_empty());
     }
 
     #[test]

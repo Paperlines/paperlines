@@ -8,6 +8,15 @@ export const fr: Catalog = {
     "Déposez des PDF, des EPUB ou un fichier .bib n’importe où dans la fenêtre, ou commencez ici :",
   "library.firstAdd": "Ajouter des articles…",
   "library.noMatches": "Aucun élément ne correspond",
+  "library.inPdfText": "Dans le texte du PDF",
+  "library.inPdfTextHint":
+    "Trouvé uniquement dans le texte du PDF, pas dans le titre, le résumé ou les notes",
+  "library.reading": "Lecture des PDF pour la recherche : {done} sur {total}",
+  "library.readingHint":
+    "Le texte de vos PDF est lu en arrière-plan pour que la recherche puisse y chercher",
+  "whatsNew.title": "{name} {v}",
+  "whatsNew.subtitle": "Nouveautés depuis votre dernière mise à jour",
+  "whatsNew.close": "Compris",
   "library.count": "{n} éléments",
   "library.count.one": "{n} élément",
   "library.add": "Ajouter",

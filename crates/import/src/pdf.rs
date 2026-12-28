@@ -167,6 +167,46 @@ fn tidy(raw: &str) -> String {
     out
 }
 
+/// Pages and characters read for the search index (a thesis fits; a scanned book doesn't blow up).
+const FULLTEXT_PAGES: u32 = 800;
+const FULLTEXT_CHARS: usize = 3_000_000;
+
+/// The text of a whole PDF for the search index, without its reference list: those lines are
+/// other papers' titles and authors, and would make every citing paper match them.
+pub fn full_text(path: &Path) -> Result<String, String> {
+    let mut out = String::new();
+    for (_, page) in page_texts(path, 1, FULLTEXT_PAGES)? {
+        if !out.is_empty() {
+            out.push('\n');
+        }
+        out.push_str(&page);
+        if out.len() > FULLTEXT_CHARS {
+            let mut end = FULLTEXT_CHARS;
+            while !out.is_char_boundary(end) {
+                end -= 1;
+            }
+            out.truncate(end);
+            break;
+        }
+    }
+    Ok(strip_references(&out).to_string())
+}
+
+/// Cuts the text at its reference list, if that heading is in the second half (an early match
+/// is more likely a sentence than the list).
+pub fn strip_references(text: &str) -> &str {
+    static RE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    let re = RE.get_or_init(|| {
+        regex::Regex::new(r"(?im)^\s*(?:references|bibliography|literature\s+cited|works\s+cited)\s*:?\s*$")
+            .expect("valid regex")
+    });
+    let heading = re.find_iter(text).map(|m| m.start()).last();
+    match heading.or_else(|| references_start(text)) {
+        Some(at) if at >= text.len() / 2 => &text[..at],
+        _ => text,
+    }
+}
+
 /// How many pages a PDF has.
 pub fn page_count(path: &Path) -> Result<u32, String> {
     let doc = lopdf::Document::load(path).map_err(|e| format!("Could not read PDF: {e}"))?;
@@ -176,6 +216,19 @@ pub fn page_count(path: &Path) -> Result<u32, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reference_list_is_left_out_of_the_index() {
+        let body = "Introduction. We study photon routing in detail. ".repeat(20);
+        let text = format!("{body}\nReferences\n[1] Vaswani, A. Attention is all you need.\n[2] Devlin");
+        let cut = strip_references(&text);
+        assert!(cut.trim_end().ends_with("detail."));
+        assert!(!cut.contains("Vaswani"));
+        // a heading-like line in the first half is not the reference list: kept whole
+        let early = format!("References\n[1] X\n{body}");
+        assert_eq!(strip_references(&early), early);
+        assert_eq!(strip_references("no list here"), "no list here");
+    }
 
     #[test]
     fn title_filter_and_author_split() {

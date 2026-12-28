@@ -144,6 +144,12 @@ enum Cmd {
         #[arg(long)]
         fix: bool,
     },
+    /// Read the text of PDFs that aren't searchable yet (the app does this by itself in the
+    /// background); --rebuild reads every PDF again
+    Index {
+        #[arg(long)]
+        rebuild: bool,
+    },
     /// Make a backup now, list backups, or restore one (quit the app first)
     Backup {
         #[arg(long)]
@@ -1158,6 +1164,25 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                 }
             });
             Ok(if r.ok() { ExitCode::SUCCESS } else { ExitCode::from(2) })
+        }
+        Cmd::Index { rebuild } => {
+            if rebuild {
+                lib.db.tx(paperlines_core::fulltext::clear).map_err(e)?;
+            }
+            let n = ops::fulltext::index(&mut lib, usize::MAX, |p| {
+                if !j {
+                    eprint!("\r{} of {} PDFs", p.indexed, p.total);
+                }
+            })
+            .map_err(e)?;
+            let p = paperlines_core::fulltext::progress(&lib.db.conn).map_err(e)?;
+            out(j, json!({"read": n, "indexed": p.indexed, "total": p.total}), || {
+                if n > 0 {
+                    eprintln!();
+                }
+                println!("read {n} PDFs; {} of {} are searchable", p.indexed, p.total);
+            });
+            Ok(ExitCode::SUCCESS)
         }
         Cmd::Backup { list, restore, yes } => {
             if list {

@@ -1,5 +1,7 @@
+import type { FulltextProgress } from "@paperlines/backend-port";
 import { ArrowDown, ArrowUp, BookOpen, FileText } from "lucide-react";
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { backend } from "../../backend";
 import { InfoTip } from "../../components/InfoTip";
 import { registry, trashWithUndo } from "../../contributions/commands";
 import { t } from "../../i18n";
@@ -80,6 +82,27 @@ function ColumnResizer(p: { label: string; width: number; onResize(px: number | 
 /** Zotero-style item table: sortable, resizable columns, virtualized rows. */
 export function LibraryTable() {
   const { items, loaded, results, runSearch, tags } = useLibrary();
+  const inPdfText = useMemo(() => new Set(results?.fulltextIds ?? []), [results]);
+  // PDFs are read for search in the background: say so while it isn't finished
+  const [reading, setReading] = useState<FulltextProgress | null>(null);
+  useEffect(() => {
+    let live = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = () =>
+      backend
+        .fulltextProgress()
+        .then((p) => {
+          if (!live) return;
+          setReading(p.indexed < p.total ? p : null);
+          timer = setTimeout(poll, p.indexed < p.total ? 4000 : 30000);
+        })
+        .catch(() => {});
+    poll();
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, []);
   const {
     query,
     status,
@@ -241,6 +264,11 @@ export function LibraryTable() {
             ))}
           </div>
           <span className="spacer" />
+          {reading && (
+            <span className="muted small" title={t("library.readingHint")}>
+              {t("library.reading", { done: reading.indexed, total: reading.total })}
+            </span>
+          )}
           <span className="muted small" role="status">
             {t("library.count", { n: visible.length })}
           </span>
@@ -380,6 +408,11 @@ export function LibraryTable() {
                     </span>
                   )}
                   <span className="row-title">{item.title}</span>
+                  {inPdfText.has(item.id) && (
+                    <span className="row-badge" title={t("library.inPdfTextHint")}>
+                      {t("library.inPdfText")}
+                    </span>
+                  )}
                 </span>
                 {!tiny && <span className="td c-creator">{shortAuthors(item.authors)}</span>}
                 <span className="td c-year">{item.year ?? ""}</span>

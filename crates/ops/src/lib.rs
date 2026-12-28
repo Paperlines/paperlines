@@ -23,6 +23,7 @@ pub mod assistants;
 pub mod browser;
 pub mod cite;
 pub mod discover;
+pub mod fulltext;
 pub mod manage;
 pub mod research;
 pub mod suggest;

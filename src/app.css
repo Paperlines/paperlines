@@ -1994,6 +1994,16 @@ textarea.input:focus {
   text-overflow: ellipsis;
   font-weight: 500;
 }
+.row-badge {
+  flex: none;
+  font-size: 11px;
+  line-height: 1;
+  padding: 3px 6px;
+  border-radius: 999px;
+  color: var(--fg-muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
 .c-creator,
 .c-added {
   color: var(--fg-muted);

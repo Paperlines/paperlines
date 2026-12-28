@@ -302,6 +302,41 @@ pub fn start_background(app: &AppHandle) {
     });
 }
 
+/// Reads the text of PDFs that aren't indexed yet, a few at a time and with the database
+/// unlocked while a file is read, so the app stays responsive; then looks again every 10 s
+/// (a paper added later gets indexed too).
+pub fn start_fulltext_indexing(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    let (db, pdfs) = (state.db.clone(), state.lib.pdfs.clone());
+    std::thread::spawn(move || loop {
+        let todo = {
+            let g = db.lock().unwrap_or_else(|p| p.into_inner());
+            paperlines_core::fulltext::pending(&g.conn, 8).unwrap_or_default()
+        };
+        if todo.is_empty() {
+            std::thread::sleep(Duration::from_secs(10));
+            continue;
+        }
+        for p in &todo {
+            let body = paperlines_ops::fulltext::read(&pdfs, p);
+            let mut g = db.lock().unwrap_or_else(|x| x.into_inner());
+            if let Err(e) = g.tx(|c| paperlines_core::fulltext::save(c, p.attachment_id, &body)) {
+                eprintln!("indexing PDF text failed: {e}");
+                // don't spin on a database that rejects the write
+                drop(g);
+                std::thread::sleep(Duration::from_secs(30));
+                break;
+            }
+        }
+    });
+}
+
+/// How many PDFs have searchable text.
+#[tauri::command]
+pub fn fulltext_progress(state: tauri::State<AppState>) -> Result<paperlines_core::fulltext::Progress> {
+    paperlines_core::fulltext::progress(&state.db().conn)
+}
+
 /// Formats and puts the result on the clipboard as HTML (rich paste in Word/Docs) and plain text.
 /// Done in Rust: WebKit only allows page clipboard writes during the click itself.
 #[tauri::command]

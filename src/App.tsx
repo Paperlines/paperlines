@@ -7,6 +7,7 @@ import { useTour } from "./store/tour";
 import { useTrashCount } from "./store/trash";
 import "katex/dist/katex.min.css";
 import { useEffect, useState } from "react";
+import changelog from "../docs/CHANGELOG.md?raw";
 import { backend, inTauri } from "./backend";
 import { ContextMenu, suppressSystemMenu } from "./components/ContextMenu";
 import { SplitPanes } from "./components/SplitPanes";
@@ -35,6 +36,8 @@ import { RightTabs } from "./features/tabs/RightTabs";
 import { ManageTagsDialog } from "./features/tags/ManageTagsDialog";
 import { TagPickerDialog } from "./features/tags/TagPickerDialog";
 import { UpdateDialog } from "./features/updates/UpdateDialog";
+import { WhatsNewDialog } from "./features/updates/WhatsNewDialog";
+import { whatsNewSince } from "./features/updates/whatsNew";
 import { DuplicatesView } from "./features/views/DuplicatesView";
 import { TrashView } from "./features/views/TrashView";
 import { t } from "./i18n";
@@ -47,6 +50,7 @@ import { usePlatform } from "./store/platform";
 import { useSettings } from "./store/settings";
 import { useToast } from "./store/toast";
 import { useUi } from "./store/ui";
+import { useWhatsNew } from "./store/whatsNew";
 
 /** The project row under a point (files dragged from Finder), if any. */
 function projectAt(x: number, y: number): number | null {
@@ -224,6 +228,37 @@ export function App() {
     }, 1500);
     return () => clearTimeout(timer);
   }, [loaded, settingsLoaded, packaged, show]);
+  // after the app was updated, show what changed once (a first-ever run gets the tour instead;
+  // an existing user without a recorded version gets just this version's notes)
+  useEffect(() => {
+    if (!loaded) return;
+    const build = typeof __BUILD__ !== "undefined" ? __BUILD__.version : "dev";
+    const forced =
+      typeof location !== "undefined" && new URLSearchParams(location.search).has("whatsnew");
+    const version = forced ? (/^## (\d+(?:\.\d+)*)/m.exec(changelog)?.[1] ?? build) : build;
+    const seen = useWhatsNew.getState();
+    if (!forced && seen.lastSeen === version) return;
+    if (!forced && seen.lastSeen === null && !useTour.getState().done) {
+      if (/^\d/.test(version)) seen.setLastSeen(version);
+      return;
+    }
+    const notes = whatsNewSince(changelog, forced ? null : seen.lastSeen, version);
+    if (!notes) {
+      if (!forced && /^\d/.test(version)) seen.setLastSeen(version);
+      return;
+    }
+    const timer = setTimeout(() => {
+      // not over the tour or another dialog: try again the next time the app opens
+      if (useDialogs.getState().open || useTour.getState().open) return;
+      show("whatsNew", { version, notes });
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [loaded, show]);
+  const closeWhatsNew = () => {
+    const build = typeof __BUILD__ !== "undefined" ? __BUILD__.version : "dev";
+    if (/^\d/.test(build)) useWhatsNew.getState().setLastSeen(build);
+    close();
+  };
   const selected = items.find((i) => i.id === selectedId) ?? null;
   const middle =
     view === "trash" ? (
@@ -313,6 +348,13 @@ export function App() {
       )}
       {open === "updateDetails" && typeof arg === "number" && (
         <UpdateDetailsDialog itemId={arg} onClose={close} />
+      )}
+      {open === "whatsNew" && arg !== null && (
+        <WhatsNewDialog
+          version={(arg as { version: string }).version}
+          notes={(arg as { notes: string }).notes}
+          onClose={closeWhatsNew}
+        />
       )}
       {open === "appUpdate" && arg !== null && (
         <UpdateDialog update={arg as AppUpdate} onClose={close} />

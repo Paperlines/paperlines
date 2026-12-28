@@ -9,6 +9,7 @@ pub mod doctor;
 pub mod duplicates;
 pub mod error;
 pub mod export;
+pub mod fulltext;
 pub mod highlights;
 pub mod items;
 pub mod model;

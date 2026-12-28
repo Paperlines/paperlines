@@ -1468,7 +1468,9 @@ export function createFakeBackend(opts: { seed?: boolean } = {}): BackendPort {
     async search(query) {
       const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
       const warnings: string[] = [];
-      const ok = items.filter((i) =>
+      // pdfText: also look in the (fake) text of the paper's PDF, as the real backend does for
+      // papers the title, abstract and notes don't match
+      const matches = (i: Item, pdfText: boolean) =>
         parse(query).every((term) => {
           const v = fold(term.value);
           let hit: boolean;
@@ -1481,6 +1483,7 @@ export function createFakeBackend(opts: { seed?: boolean } = {}): BackendPort {
                   i.venue,
                   i.abstract,
                   ...i.authors.map((a) => `${a.given} ${a.family}`),
+                  ...(pdfText && i.hasPdf ? LOREM : []),
                 ].join(" "),
               ).includes(v);
               break;
@@ -1526,9 +1529,14 @@ export function createFakeBackend(opts: { seed?: boolean } = {}): BackendPort {
               hit = true;
           }
           return term.neg ? !hit : hit;
-        }),
-      );
-      return { ids: ok.map((i) => i.id), warnings };
+        });
+      const ok = items.filter((i) => matches(i, false));
+      const inText = items.filter((i) => !ok.includes(i) && i.hasPdf && matches(i, true));
+      return {
+        ids: [...ok, ...inText].map((i) => i.id),
+        warnings,
+        fulltextIds: inText.map((i) => i.id),
+      };
     },
     async listTags() {
       return [...tags.entries()]
@@ -1639,6 +1647,10 @@ export function createFakeBackend(opts: { seed?: boolean } = {}): BackendPort {
       const item = items.find((i) => i.id === itemId);
       if (!item?.hasPdf) throw "This item has no PDF";
       return samplePdf(item.title, [LOREM, LOREM.slice().reverse(), LOREM]);
+    },
+    async fulltextProgress() {
+      const pdfs = items.filter((i) => i.hasPdf).length;
+      return { indexed: pdfs, total: pdfs };
     },
     async attachPdf(itemId) {
       const item = items.find((i) => i.id === itemId);
