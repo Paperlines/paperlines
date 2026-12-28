@@ -1,11 +1,11 @@
 {
-  "version": "0.1.9",
+  "version": "0.1.10",
   "x86_64-linux": {
-    "url": "https://github.com/Paperlines/paperlines/releases/download/v0.1.9/Paperlines_0.1.9_amd64.deb",
-    "hash": "sha256-dsYX9UtXesRyAB40MxNAdSd3fXv0MPXapowruict2Zc="
+    "url": "https://github.com/Paperlines/paperlines/releases/download/v0.1.10/Paperlines_0.1.10_amd64.deb",
+    "hash": "sha256-V9pw2F9WSbNnQzQ0nPrpIlXItcqArz7rQ70MglFVB0M="
   },
   "aarch64-linux": {
-    "url": "https://github.com/Paperlines/paperlines/releases/download/v0.1.9/Paperlines_0.1.9_arm64.deb",
-    "hash": "sha256-aldJO+7CP7/NEqZTC+ciXSF+2rnduD08jEFyXSWgRLM="
+    "url": "https://github.com/Paperlines/paperlines/releases/download/v0.1.10/Paperlines_0.1.10_arm64.deb",
+    "hash": "sha256-zVtqlICN3LGqq70VkK19iUd1msb4M1o+3AqqGyiB9LY="
   }
 }
